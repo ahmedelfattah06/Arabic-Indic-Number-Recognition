@@ -34,5 +34,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Streamlit
-.streamlit/
+# Streamlit: keep the visual theme, never commit secrets.
+.streamlit/secrets.toml
+.streamlit/.cache/

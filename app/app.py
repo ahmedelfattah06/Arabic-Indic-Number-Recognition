@@ -26,6 +26,7 @@ from components.result_view import (  # noqa: E402
     render_digit_cards,
     render_number_card,
 )
+from i18n import t  # noqa: E402
 from utils import (  # noqa: E402
     decode_upload,
     format_mb,
@@ -38,17 +39,28 @@ from src.preprocessing import ImageLoadError  # noqa: E402
 from src.utils import get_device  # noqa: E402
 
 st.set_page_config(
-    page_title="Raqm · Arabic-Indic Number Recognition",
+    page_title="Raqm · Arabic-Indic Numbers",
     page_icon="٠",
     layout="wide",
     initial_sidebar_state="expanded",
 )
-inject_css()
+
+LANG_OPTIONS = ("ar", "en")
+THEME_OPTIONS = ("light", "dark")
+
+
+def _initial_pref(name: str, default: str, allowed: tuple[str, ...]) -> str:
+    """Restore a UI preference from session state or a query string."""
+    if name not in st.session_state:
+        value = st.query_params.get(name, default)
+        st.session_state[name] = value if value in allowed else default
+    value = st.session_state[name]
+    return value if value in allowed else default
+
+
+LANG = _initial_pref("lang", "ar", LANG_OPTIONS)
+THEME = _initial_pref("theme", "light", THEME_OPTIONS)
 CONFIG = load_config()
-MODEL_LABELS = {
-    "custom_cnn": "Custom CNN · from scratch",
-    "resnet18": "ResNet18 · transfer learning",
-}
 MODEL_SHORT = {"custom_cnn": "Custom CNN", "resnet18": "ResNet18"}
 MODEL_FILES = {
     "custom_cnn": resolve_path("saved_models/custom_cnn.pth"),
@@ -56,7 +68,11 @@ MODEL_FILES = {
 }
 
 
-@st.cache_resource(show_spinner="Loading the recognition model…")
+def _model_label(lang: str, key: str) -> str:
+    return t(lang, "model_cnn" if key == "custom_cnn" else "model_resnet")
+
+
+@st.cache_resource(show_spinner=False)
 def get_pipeline(model_name: str, reading_order: str):
     return load_pipeline(
         model_name,
@@ -78,20 +94,20 @@ def _demo_images() -> list[Path]:
     )
 
 
-def _topbar() -> None:
+def _topbar(lang: str) -> None:
     st.markdown(
-        """
+        f"""
         <div class="topbar">
           <div class="brand">
             <div class="brand-mark" aria-hidden="true">ر</div>
             <div>
               <div class="brand-name">Raqm</div>
-              <span class="brand-sub">Handwriting intelligence</span>
+              <span class="brand-sub">{t(lang, "brand_sub")}</span>
             </div>
           </div>
           <div class="topbar-meta">
             <span class="status-dot" aria-hidden="true"></span>
-            Local inference · no upload leaves this machine
+            {t(lang, "local")}
           </div>
         </div>
         """,
@@ -99,22 +115,18 @@ def _topbar() -> None:
     )
 
 
-def _hero() -> None:
+def _hero(lang: str) -> None:
     st.markdown(
-        """
+        f"""
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <div class="hero-kicker">Arabic-Indic · computer vision</div>
-            <h1 id="hero-title">Numbers read as<br/>a complete sequence.</h1>
-            <p>
-              Turn a photo, scan, or screenshot of handwritten Arabic-Indic
-              digits into a clean, ordered readout — with the segmentation and
-              per-digit evidence shown alongside the result.
-            </p>
+            <div class="hero-kicker">{t(lang, "hero_kicker")}</div>
+            <h1 id="hero-title">{t(lang, "hero_title")}</h1>
+            <p>{t(lang, "hero_body")}</p>
             <div class="hero-badges">
-              <span class="hero-badge">99.2% locked-test digit accuracy</span>
-              <span class="hero-badge">2 models · 1 shared pipeline</span>
-              <span class="hero-badge">CPU-first, local</span>
+              <span class="hero-badge">{t(lang, "badge_accuracy")}</span>
+              <span class="hero-badge">{t(lang, "badge_pipeline")}</span>
+              <span class="hero-badge">{t(lang, "badge_local")}</span>
             </div>
           </div>
           <div class="hero-art" aria-hidden="true">
@@ -122,7 +134,7 @@ def _hero() -> None:
             <div class="glyph-card"><span>١</span></div>
             <div class="glyph-card"><span>٢</span></div>
             <div class="glyph-card"><span>٣</span></div>
-            <div class="hero-art-note">10 classes · one reading order</div>
+            <div class="hero-art-note">{t(lang, "art_note")}</div>
           </div>
         </section>
         """,
@@ -143,142 +155,159 @@ def _section(kicker: str, title: str, copy: str = "") -> None:
     )
 
 
-def _sidebar_controls():
+def _sidebar_controls(lang: str):
     with st.sidebar:
         st.markdown(
-            """
+            f"""
             <div class="side-brand">
               <div class="brand-mark" aria-hidden="true">ر</div>
               <div>
-                <div class="side-brand-name">Raqm workspace</div>
-                <span class="side-brand-sub">Recognition controls</span>
+                <div class="side-brand-name">{t(lang, "side_workspace")}</div>
+                <span class="side-brand-sub">{t(lang, "controls")}</span>
               </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        st.radio(
+            t(lang, "language"),
+            options=list(LANG_OPTIONS),
+            format_func=lambda key: t(lang, "lang_ar" if key == "ar" else "lang_en"),
+            horizontal=True,
+            key="lang",
+        )
+        st.radio(
+            t(lang, "theme"),
+            options=list(THEME_OPTIONS),
+            format_func=lambda key: t(
+                lang, "theme_light" if key == "light" else "theme_dark"
+            ),
+            horizontal=True,
+            key="theme",
+        )
+        st.divider()
         model_name = st.selectbox(
-            "Model",
-            options=list(MODEL_LABELS),
-            format_func=lambda key: MODEL_LABELS[key],
-            index=0,
-            help="Both models receive the exact same crops and segmentation.",
+            t(lang, "model"),
+            options=list(MODEL_SHORT),
+            format_func=lambda key: _model_label(lang, key),
+            help=t(lang, "model_help"),
         )
         reading_order = st.radio(
-            "Reading order",
+            t(lang, "reading_order"),
             options=["ltr", "rtl"],
-            index=0,
+            format_func=lambda key: t(lang, key),
             horizontal=True,
-            help=(
-                "LTR takes the visually leftmost digit first, the normal order for "
-                "Arabic-Indic numeric strings. RTL is for right-to-left sheet layouts."
-            ),
+            help=t(lang, "reading_help"),
         )
-        st.markdown('<div class="side-label">Runtime</div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="side-label">{t(lang, "runtime")}</div>',
+            unsafe_allow_html=True,
+        )
         checkpoint = MODEL_FILES[model_name]
         if checkpoint.is_file():
             st.markdown(
                 f"""
                 <div class="side-status">
                   <span class="status-dot" aria-hidden="true"></span>
-                  Checkpoint ready · {format_mb(checkpoint.stat().st_size)}
+                  {t(lang, "checkpoint_ready", size=format_mb(checkpoint.stat().st_size))}
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
         else:
-            st.error("Checkpoint missing.")
+            st.error(t(lang, "checkpoint_missing"))
             st.code(
                 "python -m src.training.train_cnn\n"
                 "python -m src.training.train_resnet",
                 language="bash",
             )
-        st.caption(f"Device: {get_device('auto')}")
+        st.caption(t(lang, "device", device=get_device("auto")))
         st.divider()
-        st.markdown('<div class="side-label">Dataset</div>', unsafe_allow_html=True)
-        st.caption("MADBase · 70,000 digits · 700 writers")
         st.markdown(
-            '<div class="side-label">Pipeline</div>', unsafe_allow_html=True
+            f'<div class="side-label">{t(lang, "dataset")}</div>',
+            unsafe_allow_html=True,
         )
-        st.caption("preprocess → segment → order → 28×28 → model → sequence")
+        st.caption(t(lang, "dataset_value"))
+        st.markdown(
+            f'<div class="side-label">{t(lang, "pipeline")}</div>',
+            unsafe_allow_html=True,
+        )
+        st.caption(t(lang, "pipeline_value"))
         st.divider()
-        st.caption(
-            "Tip: use a tight, high-contrast crop with one line of digits. "
-            "A dot (٠) is treated as a valid digit."
-        )
+        st.caption(t(lang, "tip"))
     return model_name, reading_order, checkpoint
 
 
-def _empty_state() -> None:
+def _empty_state(lang: str) -> None:
     _section(
-        "Start here",
-        "Drop in a handwritten number",
-        "PNG, JPG, or JPEG · one line of digits · clear contrast works best.",
+        t(lang, "empty_kicker"),
+        t(lang, "empty_title"),
+        t(lang, "empty_copy"),
     )
     st.markdown(
-        """
+        f"""
         <div class="step-grid">
           <article class="step-card">
-            <div class="step-num">01 · CAPTURE</div>
-            <h3>One line, clear ink</h3>
-            <p>Photograph flat paper or crop a screenshot. Keep the full number in frame.</p>
+            <div class="step-num">{t(lang, "step1_num")}</div>
+            <h3>{t(lang, "step1_title")}</h3>
+            <p>{t(lang, "step1_copy")}</p>
           </article>
           <article class="step-card">
-            <div class="step-num">02 · SEGMENT</div>
-            <h3>Contours, not guesses</h3>
-            <p>Noise is filtered, detached strokes are grouped, and zero dots are kept.</p>
+            <div class="step-num">{t(lang, "step2_num")}</div>
+            <h3>{t(lang, "step2_title")}</h3>
+            <p>{t(lang, "step2_copy")}</p>
           </article>
           <article class="step-card">
-            <div class="step-num">03 · READ</div>
-            <h3>Sequence and evidence</h3>
-            <p>Every crop is classified and shown with confidence and top-3 alternatives.</p>
+            <div class="step-num">{t(lang, "step3_num")}</div>
+            <h3>{t(lang, "step3_title")}</h3>
+            <p>{t(lang, "step3_copy")}</p>
           </article>
         </div>
         <div class="flow-strip" aria-label="Recognition pipeline">
-          <span class="flow-step">Image</span><span class="flow-arrow">→</span>
-          <span class="flow-step">Preprocess</span><span class="flow-arrow">→</span>
-          <span class="flow-step">Segment</span><span class="flow-arrow">→</span>
-          <span class="flow-step">Order</span><span class="flow-arrow">→</span>
-          <span class="flow-step">Classify</span><span class="flow-arrow">→</span>
-          <span class="flow-step">Reconstruct</span>
+          <span class="flow-step">{t(lang, "flow_image")}</span><span class="flow-arrow">→</span>
+          <span class="flow-step">{t(lang, "flow_preprocess")}</span><span class="flow-arrow">→</span>
+          <span class="flow-step">{t(lang, "flow_segment")}</span><span class="flow-arrow">→</span>
+          <span class="flow-step">{t(lang, "flow_order")}</span><span class="flow-arrow">→</span>
+          <span class="flow-step">{t(lang, "flow_classify")}</span><span class="flow-arrow">→</span>
+          <span class="flow-step">{t(lang, "flow_reconstruct")}</span>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    st.info(
-        "The locked MADBase test set is never updated by uploads. Images are "
-        "processed in memory and are not written to disk."
-    )
+    st.info(t(lang, "privacy_info"))
 
 
 def main() -> None:
-    _topbar()
-    _hero()
-    model_name, reading_order, checkpoint = _sidebar_controls()
+    # A widget can change the language/theme on this rerun; read the values set
+    # by the sidebar on the previous run before rendering the page.
+    lang = st.session_state.get("lang", LANG)
+    theme = st.session_state.get("theme", THEME)
+    inject_css(lang, theme)
+
+    _topbar(lang)
+    _hero(lang)
+    model_name, reading_order, checkpoint = _sidebar_controls(lang)
 
     if not checkpoint.is_file():
-        st.warning(
-            "Train at least one model to enable recognition. The interface and "
-            "error handling remain available."
-        )
+        st.warning(t(lang, "no_checkpoint"))
         return
 
     _section(
-        "Input",
-        "Upload a handwritten number",
-        "The image may be a photo, scan, or screenshot. The model reads the full sequence.",
+        t(lang, "input_kicker"),
+        t(lang, "input_title"),
+        t(lang, "input_copy"),
     )
     uploaded = st.file_uploader(
-        "Drop a handwritten number",
+        t(lang, "uploader"),
         type=["png", "jpg", "jpeg"],
-        help=f"Recommended maximum size: {CONFIG['app']['max_upload_mb']} MB",
+        help=t(lang, "uploader_help", size=CONFIG["app"]["max_upload_mb"]),
     )
     st.markdown(
-        """
+        f"""
         <div class="upload-hint">
-          <span>PNG · JPG · JPEG</span>
-          <span>One line of digits</span>
-          <span>No account, no cloud upload</span>
+          <span>{t(lang, "hint_png")}</span>
+          <span>{t(lang, "hint_line")}</span>
+          <span>{t(lang, "hint_privacy")}</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -291,110 +320,106 @@ def main() -> None:
         image = decode_upload(uploaded)
         source_name = uploaded.name
         if image is None:
-            st.error(
-                "That file is empty or is not a valid PNG/JPEG. Try another image."
-            )
+            st.error(t(lang, "invalid_file"))
             return
     elif demos:
-        with st.expander("No image handy? Try a generated demo page"):
+        with st.expander(t(lang, "demo_expander")):
             demo_choice = st.selectbox(
-                "Demo number",
-                ["Choose a sample…"] + [path.name for path in demos],
+                t(lang, "demo_label"),
+                [t(lang, "demo_placeholder")] + [path.name for path in demos],
                 label_visibility="collapsed",
             )
-            if demo_choice != "Choose a sample…":
+            if demo_choice != t(lang, "demo_placeholder"):
                 image = cv2.imread(
                     str(resolve_path("reports/figures/demo_numbers") / demo_choice)
                 )
                 source_name = demo_choice
 
     if image is None:
-        _empty_state()
+        _empty_state(lang)
         return
 
     try:
-        with st.spinner("Preprocessing, segmenting, and reading…"):
+        with st.spinner(t(lang, "spinner")):
             pipeline = get_pipeline(model_name, reading_order)
             result = pipeline.recognize(image)
     except FileNotFoundError as exc:
-        st.error(f"Model checkpoint not found: {exc}")
+        st.error(t(lang, "error_checkpoint", error=exc))
         return
     except NoDigitsDetected as exc:
-        st.error(
-            "No usable digits were detected. Try a tighter crop, stronger contrast, "
-            f"or a cleaner background.\n\nDetails: {exc}"
-        )
+        st.error(t(lang, "error_no_digits", error=exc))
         return
     except ImageLoadError as exc:
-        st.error(f"Image could not be loaded: {exc}")
+        st.error(t(lang, "error_image", error=exc))
         return
     except Exception as exc:  # noqa: BLE001 - surface any unexpected failure in UI
         st.exception(exc)
         return
 
     _section(
-        "Output",
-        "Recognition",
-        "The reconstructed number and the evidence behind every digit.",
+        t(lang, "output_kicker"),
+        t(lang, "output_title"),
+        t(lang, "output_copy"),
     )
     left, right = st.columns([0.92, 1.28], gap="large")
     with left:
         st.image(
             to_rgb(image),
-            caption=f"Input · {source_name}",
+            caption=t(lang, "input_caption", name=source_name),
             width="stretch",
         )
         st.caption(
-            f"{MODEL_SHORT[model_name]} · {get_device('auto')} · "
-            f"{result.processing_time_ms:.0f} ms end-to-end"
+            t(
+                lang,
+                "model_caption",
+                model=MODEL_SHORT[model_name],
+                device=get_device("auto"),
+                ms=result.processing_time_ms,
+            )
         )
     with right:
-        render_number_card(result)
+        render_number_card(result, lang)
 
     _section(
-        "Sequence",
-        "Digit-by-digit readout",
-        "Crops are shown in the selected reading order. Open a tile for alternatives.",
+        t(lang, "sequence_kicker"),
+        t(lang, "sequence_title"),
+        t(lang, "sequence_copy"),
     )
-    render_digit_cards(result)
+    render_digit_cards(result, lang)
 
     _section(
-        "Explainability",
-        "Inside the pipeline",
-        "Inspect exactly what the preprocessing and segmentation stages produced.",
+        t(lang, "explain_kicker"),
+        t(lang, "explain_title"),
+        t(lang, "explain_copy"),
     )
-    render_diagnostics(result)
+    render_diagnostics(result, lang)
 
-    with st.expander("Model and run details"):
+    with st.expander(t(lang, "model_details")):
         metadata = getattr(pipeline, "model_metadata", {})
         metrics = metadata.get("metrics", {})
         columns = st.columns(4)
         with columns[0]:
-            st.metric("Model", MODEL_SHORT[model_name])
+            st.metric(t(lang, "metric_model"), MODEL_SHORT[model_name])
         with columns[1]:
-            st.metric("Checkpoint", format_mb(checkpoint.stat().st_size))
+            st.metric(t(lang, "metric_checkpoint"), format_mb(checkpoint.stat().st_size))
         with columns[2]:
             st.metric(
-                "Best validation",
+                t(lang, "metric_val"),
                 f"{metrics.get('val_accuracy', 0) * 100:.2f}%",
             )
         with columns[3]:
-            st.metric("End-to-end", f"{result.processing_time_ms:.0f} ms")
-        st.caption(
-            "Shared crop contract: 1 × 28 × 28 grayscale, white ink on black. "
-            "ResNet performs its own 1→3 channel repeat, upsampling, and ImageNet "
-            "normalization inside the model wrapper."
-        )
-        st.caption(
-            "Arabic-Indic digits are displayed as a numeric string. The zero dot "
-            "is classified as a digit, not punctuation."
-        )
+            st.metric(
+                t(lang, "metric_e2e"),
+                t(lang, "ms_value", ms=result.processing_time_ms),
+            )
+        st.caption(t(lang, "details_note1"))
+        st.caption(t(lang, "details_note2"))
 
     st.markdown(
-        """
+        f"""
         <div class="footer">
-          <span><b>Raqm</b> · Arabic-Indic handwritten number recognition</span>
-          <span>MADBase · locked test set · 57 tests</span>
+          <span>{t(lang, "footer_left")}</span>
+          <span>{t(lang, "footer_right")}</span>
         </div>
         """,
         unsafe_allow_html=True,

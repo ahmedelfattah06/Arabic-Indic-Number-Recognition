@@ -291,6 +291,9 @@ streamlit run app/app.py
 
 Features:
 
+- Arabic/English interface switch, with Arabic as the default and RTL layout;
+- light/dark appearance switch with consistent, readable text in both modes;
+- collapsible sidebar that can always be reopened;
 - PNG/JPG/JPEG upload;
 - model selection (Custom CNN / ResNet18);
 - configurable LTR/RTL reading order;

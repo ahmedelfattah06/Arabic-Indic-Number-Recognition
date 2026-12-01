@@ -181,9 +181,11 @@ commands work from any current directory. Three loaders exist:
 
 | Path | Responsibility |
 |---|---|
-| `app/app.py` | Streamlit page composition, controls, upload flow, error states, model info. |
-| `app/utils.py` | CSS design system, safe image decode, RGB conversion, base64 PNG helper, formatting. |
-| `app/components/result_view.py` | Result card, digit tiles, diagnostics tabs. |
+| `app/app.py` | Streamlit page composition, language/theme controls, upload flow, error states, model info. |
+| `app/utils.py` | Light/dark CSS design system, RTL rules, sidebar controls, safe image decode, RGB conversion, base64 PNG helper. |
+| `app/i18n.py` | Arabic/English UI dictionary and `t()` lookup. |
+| `app/components/result_view.py` | Result card, digit tiles, theme-aware probability bars, diagnostics tabs. |
+| `.streamlit/config.toml` | Pins Streamlit's base widget theme to light so the custom light/dark system is consistent. |
 
 ### 3.9 Supporting directories
 
@@ -793,10 +795,42 @@ decodes uploads; `to_rgb` converts BGR; `png_data_uri` embeds digit tiles;
     failures.
 13. Generated demo pages when no upload is available.
 14. Privacy note: uploads are processed in memory, never used for training.
+15. Arabic/English language switch (Arabic is the default; English is one click
+    away).
+16. Light/dark appearance switch that changes the complete palette, not just the
+    Streamlit base theme.
+17. RTL layout for Arabic; numbers, code, confidence rings, and digit crops stay
+    LTR.
+18. Sidebar collapse/reopen control remains visible and functional.
 
-### 12.3 Visual design system
+### 12.3 Bilingual and theme system
 
-The redesign is in `app/utils.py:22-531` and
+`app/i18n.py` contains every user-facing UI string in English and Arabic.
+`t(lang, key, **values)` falls back to English if a key is missing. Language and
+theme preferences are initialized from `st.session_state` or URL query parameters
+(`?lang=ar|en&theme=light|dark`), then controlled by sidebar radios.
+
+- Arabic is the default (`LANG = "ar"`).
+- `inject_css(lang, theme)` runs at the start of `main()` after the preference is
+  known, so a language/theme change takes effect on the next Streamlit rerun.
+- Light and dark are two complete CSS variable sets. `.streamlit/config.toml`
+  pins the underlying Streamlit widget theme to light, preventing OS dark mode
+  from turning labels light on a light surface. The custom dark palette overrides
+  surfaces, labels, uploader, tabs, metrics, alerts, code, and probability bars.
+- Arabic applies `direction: rtl` to the app, view container, and sidebar. The
+  result number, code blocks, confidence ring, and digit images are explicitly
+  forced back to LTR so the sequence is never mirrored.
+- Probability bars are rendered as theme-aware HTML instead of `st.bar_chart`,
+  because Streamlit charts keep the base light theme while the app may be dark.
+
+The sidebar fix is CSS-only: the old rule hid the whole `stToolbar`, which also
+contains `stExpandSidebarButton`. The toolbar is now retained; only the deploy
+button, status widget, and toolbar actions are hidden. The expand button is
+forced visible, sized, and styled so it can reopen the 300 px sidebar.
+
+### 12.4 Visual design system
+
+The redesign is in `app/utils.py:22-741` and
 `app/components/result_view.py`.
 
 **Identity**
@@ -839,11 +873,17 @@ The redesign is in `app/utils.py:22-531` and
 The redesign changed only `app/` presentation. No model, preprocessing,
 segmentation, pipeline, dataset, or prediction code was modified.
 
-A browser-level verification screenshot of the redesigned result view is stored
-at `reports/figures/ui_review.png` (1440 px viewport, real uploaded demo page
-`٧٦`, both digit tiles rendered).
+Browser-level verification screenshots:
 
-### 12.4 Error and empty states
+- `reports/figures/ui_review_ar_light.png` — Arabic, light, RTL, uploaded demo
+  `٧٦`, two digit tiles.
+- `reports/figures/ui_review_dark_en.png` — English, dark, uploaded demo `٧٦`,
+  confidence tab with 20 theme-aware probability bars.
+
+Both were captured at a 1440 px viewport from the running app. The sidebar was
+also collapsed and reopened in the browser (`width: 300 → 0 → 300`).
+
+### 12.5 Error and empty states
 
 - Missing checkpoint: training commands shown, app exits gracefully.
 - Invalid/empty upload: explicit error with next step.
@@ -1023,9 +1063,11 @@ exception.
 | Number benchmark | `src/evaluation/number_eval.py:41-160` |
 | Locked evaluation | `src/evaluation/evaluate.py:29-191` |
 | Comparison | `src/evaluation/comparison.py:24-151` |
-| Streamlit page | `app/app.py:81-405` |
-| Design system | `app/utils.py:22-531` |
-| Result rendering | `app/components/result_view.py:18-184` |
+| Streamlit page | `app/app.py:52-431` |
+| Arabic/English strings | `app/i18n.py:1-319` |
+| Design system / RTL / theme | `app/utils.py:22-741` |
+| Result rendering | `app/components/result_view.py:19-192` |
+| Streamlit base theme | `.streamlit/config.toml:1-7` |
 
 ---
 
@@ -1042,6 +1084,3 @@ exception.
 6. Independent real-image set:
    <https://github.com/moe-the-goat/Handwritten-Arabic-Numerals-Recognition-0-9->.
 7. Vercel Web Interface Guidelines (used for the UI accessibility review).
-
-
-

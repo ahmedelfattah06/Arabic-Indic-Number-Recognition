@@ -19,11 +19,13 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-def inject_css() -> None:
+def inject_css(lang: str = "en", theme: str = "light") -> None:
     """Inject the visual design system for the Streamlit application.
 
     The palette is warm paper + deep ink + burnished gold, with emerald as the
-    single action colour. All selectors are presentation-only.
+    single action colour. ``theme`` selects a complete light/dark variable set;
+    ``lang`` flips the reading direction for Arabic. All selectors are
+    presentation-only.
     """
     st.markdown(
         """
@@ -72,9 +74,33 @@ def inject_css() -> None:
         }
         #MainMenu, footer { visibility: hidden; }
         header[data-testid="stHeader"] { background: transparent; }
-        [data-testid="stToolbar"],
         [data-testid="stAppDeployButton"],
-        [data-testid="stStatusWidget"] { display: none !important; }
+        [data-testid="stStatusWidget"],
+        [data-testid="stToolbarActions"] { display: none !important; }
+        [data-testid="stToolbar"] { background: transparent !important; }
+        /* Keep the reopen control reachable after the sidebar is collapsed. */
+        [data-testid="stExpandSidebarButton"] {
+          display: flex !important; visibility: visible !important;
+          opacity: 1 !important; z-index: 1000000;
+          margin: 8px 0 0 12px;
+          border: 1px solid var(--line) !important;
+          border-radius: 10px !important;
+          background: var(--surface) !important;
+          color: var(--ink) !important;
+          box-shadow: var(--shadow-sm);
+        }
+        [data-testid="stExpandSidebarButton"]:hover {
+          border-color: var(--emerald) !important;
+          background: var(--surface-2) !important;
+        }
+        [data-testid="stSidebarCollapseButton"] { visibility: visible !important; }
+        [data-testid="stSidebarCollapseButton"] button {
+          visibility: visible !important;
+          color: #e8e1d4 !important;
+          background: rgba(255,255,255,.06) !important;
+          border: 1px solid rgba(255,255,255,.12) !important;
+          border-radius: 9px !important;
+        }
 
         ::selection { background: var(--gold-soft); color: var(--ink); }
         a { color: var(--emerald); text-underline-offset: 3px; }
@@ -222,25 +248,25 @@ def inject_css() -> None:
           box-shadow: var(--shadow-sm);
         }
         div[data-testid="stFileUploader"] { background: transparent; }
-        div[data-testid="stFileUploaderDropzone"] {
+        [data-testid="stFileUploaderDropzone"] {
           background: var(--surface-2);
           border: 1.5px dashed var(--line-strong);
           border-radius: 15px;
           padding: 14px 16px;
           transition: border-color .18s ease, background-color .18s ease;
         }
-        div[data-testid="stFileUploaderDropzone"]:hover {
+        [data-testid="stFileUploaderDropzone"]:hover {
           border-color: var(--emerald);
           background: #f6f2e7;
         }
-        div[data-testid="stFileUploaderDropzone"] button {
+        [data-testid="stFileUploaderDropzone"] button {
           background: var(--emerald) !important;
           color: #fff !important;
           border: 0 !important;
           border-radius: 10px !important;
           font-weight: 600 !important;
         }
-        div[data-testid="stFileUploaderDropzone"] button:hover {
+        [data-testid="stFileUploaderDropzone"] button:hover {
           background: var(--emerald-deep) !important;
         }
         div[data-testid="stFileUploaderDropzoneInstructions"] div {
@@ -405,6 +431,36 @@ def inject_css() -> None:
         }
         .top3 b { color: var(--ink-soft); font-weight: 600; }
 
+        .prob-card {
+          background: var(--surface); border: 1px solid var(--line);
+          border-radius: 14px; padding: 15px 16px; margin: 10px 0;
+        }
+        .prob-title {
+          color: var(--ink); font-size: .84rem; font-weight: 600;
+          margin-bottom: 9px; font-variant-numeric: tabular-nums;
+        }
+        .prob-title .glyph {
+          font-family: var(--font-ar); font-size: 1.25rem;
+          margin: 0 4px; color: var(--emerald);
+        }
+        .prob-row {
+          display: grid; grid-template-columns: 54px minmax(0, 1fr) 58px;
+          gap: 9px; align-items: center; margin: 4px 0;
+          font-variant-numeric: tabular-nums;
+        }
+        .prob-name { color: var(--muted); font-size: .70rem; white-space: nowrap; }
+        .prob-track {
+          height: 7px; border-radius: 99px; overflow: hidden;
+          background: var(--paper-deep);
+        }
+        .prob-fill {
+          display: block; height: 100%; border-radius: 99px;
+          background: linear-gradient(90deg, var(--emerald), #55c5a5);
+        }
+        .prob-value {
+          color: var(--ink-soft); font-size: .70rem; text-align: right;
+        }
+
         /* ---------- panels, tabs, metrics ---------- */
         .panel {
           background: rgba(255,253,248,.76);
@@ -529,6 +585,115 @@ def inject_css() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+    if theme == "dark":
+        st.markdown(
+            """
+            <style>
+            :root {
+              color-scheme: dark;
+              --paper: #0a1512;
+              --paper-deep: #1a2b24;
+              --surface: #12211c;
+              --surface-2: #0e1b17;
+              --ink: #f2ede3;
+              --ink-soft: #d3ddd7;
+              --muted: #a2b4ab;
+              --line: #2a4037;
+              --line-strong: #3c574b;
+              --emerald: #5ac9aa;
+              --emerald-deep: #0c6b57;
+              --emerald-soft: #17362d;
+              --gold: #d8b56f;
+              --gold-soft: #3b2f1d;
+              --danger: #ff9a83;
+              --danger-soft: #3a211e;
+              --shadow-sm: 0 1px 2px rgba(0,0,0,.25), 0 10px 28px rgba(0,0,0,.18);
+              --shadow-lg: 0 28px 70px rgba(0,0,0,.45);
+            }
+            html, body { background: var(--paper); color: var(--ink); }
+            .stApp {
+              color: var(--ink);
+              background:
+                radial-gradient(1100px 560px at 7% -12%, #123027 0%, rgba(18,48,39,0) 58%),
+                radial-gradient(900px 520px at 104% 0%, #3b2f1d 0%, rgba(59,47,29,0) 56%),
+                var(--paper);
+            }
+            .brand-name, .section-title, .step-card h3, .digit-label, .footer b,
+            h1, h2, h3, h4, label,
+            div[data-testid="stWidgetLabel"] label { color: var(--ink) !important; }
+            .brand-sub, .topbar-meta, .section-copy, .step-card p, .digit-caption,
+            .muted, .upload-hint, .footer, .stCaption,
+            div[data-testid="stCaptionContainer"] { color: var(--muted) !important; }
+            div[data-testid="stAppViewContainer"] p,
+            div[data-testid="stAppViewContainer"] li,
+            .stMarkdown p, .stMarkdown li { color: var(--ink-soft); }
+            .topbar-meta { background: rgba(18,33,28,.78); border-color: var(--line); }
+            .upload-panel { background: rgba(18,33,28,.72); border-color: var(--line); }
+            .step-card, .flow-strip, .digit-tile, .panel, .prob-card,
+            div[data-testid="stMetric"], div[data-testid="stExpander"] {
+              background: rgba(18,33,28,.82);
+              border-color: var(--line);
+            }
+            .flow-step { color: var(--ink-soft); }
+            .digit-label { color: var(--ink); }
+            .confidence-bar { background: var(--paper-deep); }
+            [data-testid="stFileUploaderDropzone"] {
+              background: var(--surface-2) !important;
+              border-color: var(--line-strong) !important;
+            }
+            div[data-testid="stFileUploaderDropzoneInstructions"] div {
+              color: var(--ink-soft) !important;
+            }
+            [data-testid="stFileUploaderDropzone"] button {
+              background: var(--emerald) !important; color: #08201a !important;
+            }
+            div[data-testid="stTabs"] [data-baseweb="tab"] {
+              color: var(--muted); background: transparent;
+            }
+            div[data-testid="stTabs"] [aria-selected="true"] {
+              color: #8ee1c8; background: rgba(90,201,170,.10);
+            }
+            div[data-testid="stMetricLabel"] { color: var(--muted) !important; }
+            div[data-testid="stMetricValue"] { color: var(--ink) !important; }
+            div[data-testid="stExpander"] summary { color: var(--ink); }
+            .stAlert { background: var(--surface-2) !important; color: var(--ink) !important; }
+            .stAlert p { color: var(--ink) !important; }
+            code, pre { background: #0d1a16 !important; color: #f0e5cf !important; }
+            hr { border-color: var(--line) !important; }
+            [data-testid="stExpandSidebarButton"] {
+              background: var(--surface) !important;
+              color: var(--ink) !important;
+              border-color: var(--line) !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    if lang == "ar":
+        st.markdown(
+            """
+            <style>
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
+              direction: rtl;
+            }
+            .topbar, .hero, .section-head, .step-card, .footer,
+            .upload-hint { text-align: right; }
+            .hero-copy { text-align: right; }
+            .hero-art { direction: ltr; }
+            .flow-strip { direction: rtl; }
+            .flow-arrow { display: inline-block; transform: scaleX(-1); }
+            .arabic-number, code, pre, .confidence-ring,
+            .digit-tile img { direction: ltr; }
+            .digit-tile { text-align: center; }
+            [data-testid="stFileUploaderDropzone"] { text-align: right; }
+            [data-testid="stFileUploaderDropzone"] button { direction: ltr; }
+            div[data-testid="stTabs"] [data-baseweb="tab-list"] { direction: rtl; }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
 
 
 def decode_upload(uploaded_file) -> np.ndarray | None:
