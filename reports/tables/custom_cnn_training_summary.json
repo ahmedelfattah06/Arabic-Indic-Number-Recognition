@@ -1,0 +1,20 @@
+{
+  "model": "custom_cnn",
+  "device": "CPU",
+  "epochs_requested": 12,
+  "epochs_completed": 7,
+  "training_seconds": 1152.3507627000217,
+  "best_val_accuracy": 0.9953286619953287,
+  "best_epoch": 3,
+  "best_val_metrics": {
+    "val_loss": 0.2052434828725305,
+    "val_accuracy": 0.9953286619953287,
+    "train_loss": 0.21822024823425037,
+    "train_accuracy": 0.9948981649526114,
+    "stage": "custom_cnn",
+    "stage_epoch": 3
+  },
+  "checkpoint": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\saved_models\\custom_cnn.pth",
+  "history": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\reports\\tables\\custom_cnn_history.json",
+  "parameters": 300234
+}

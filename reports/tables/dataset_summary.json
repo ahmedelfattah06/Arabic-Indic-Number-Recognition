@@ -1,0 +1,120 @@
+{
+  "splits": {
+    "train": {
+      "count": 46654,
+      "shape": [
+        46654,
+        28,
+        28
+      ],
+      "dtype": "uint8",
+      "class_distribution": {
+        "٠": 4673,
+        "١": 4581,
+        "٢": 4675,
+        "٣": 4675,
+        "٤": 4675,
+        "٥": 4675,
+        "٦": 4675,
+        "٧": 4675,
+        "٨": 4675,
+        "٩": 4675
+      },
+      "quality": {
+        "width_median": 17.0,
+        "height_median": 20.0,
+        "ink_pixels_median": 98.0,
+        "width_min": 2,
+        "width_max": 20,
+        "height_min": 3,
+        "height_max": 20,
+        "blank_or_near_blank": 0,
+        "pixel_min": 0,
+        "pixel_max": 255,
+        "pixel_mean": 26.29346038421799
+      }
+    },
+    "validation": {
+      "count": 8237,
+      "shape": [
+        8237,
+        28,
+        28
+      ],
+      "dtype": "uint8",
+      "class_distribution": {
+        "٠": 825,
+        "١": 812,
+        "٢": 825,
+        "٣": 825,
+        "٤": 825,
+        "٥": 825,
+        "٦": 825,
+        "٧": 825,
+        "٨": 825,
+        "٩": 825
+      },
+      "quality": {
+        "width_median": 17.0,
+        "height_median": 20.0,
+        "ink_pixels_median": 98.0,
+        "width_min": 2,
+        "width_max": 20,
+        "height_min": 4,
+        "height_max": 20,
+        "blank_or_near_blank": 0,
+        "pixel_min": 0,
+        "pixel_max": 255,
+        "pixel_mean": 26.183462407058247
+      }
+    },
+    "test": {
+      "count": 9999,
+      "shape": [
+        9999,
+        28,
+        28
+      ],
+      "dtype": "uint8",
+      "class_distribution": {
+        "٠": 999,
+        "١": 1000,
+        "٢": 1000,
+        "٣": 1000,
+        "٤": 1000,
+        "٥": 1000,
+        "٦": 1000,
+        "٧": 1000,
+        "٨": 1000,
+        "٩": 1000
+      },
+      "quality": {
+        "width_median": 17.0,
+        "height_median": 20.0,
+        "ink_pixels_median": 98.0,
+        "width_min": 1,
+        "width_max": 20,
+        "height_min": 4,
+        "height_max": 20,
+        "blank_or_near_blank": 0,
+        "pixel_min": 0,
+        "pixel_max": 255,
+        "pixel_mean": 25.72572040367302
+      }
+    }
+  },
+  "class_mapping": {
+    "0": "٠",
+    "1": "١",
+    "2": "٢",
+    "3": "٣",
+    "4": "٤",
+    "5": "٥",
+    "6": "٦",
+    "7": "٧",
+    "8": "٨",
+    "9": "٩"
+  },
+  "total": 64890,
+  "balanced_within_class": true
+}

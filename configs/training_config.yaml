@@ -1,0 +1,46 @@
+# Training configuration for both models.
+# Values were selected for a 4 GB mobile GPU and can be overridden on the CLI.
+project:
+  seed: 42
+
+runtime:
+  device: auto              # auto | cuda | cpu
+  num_workers: 2
+  deterministic: true
+  amp: true
+  cpu_threads: 12           # i5-12450H; lowers wall-clock on the CPU fallback
+
+data:
+  processed_dir: data/processed
+  image_size: 28
+  batch_size: 128
+  val_batch_size: 256
+
+custom_cnn:
+  epochs: 12
+  batch_size: 128
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  label_smoothing: 0.03
+  dropout: 0.30
+  scheduler: cosine
+  early_stopping_patience: 4
+  checkpoint: saved_models/custom_cnn.pth
+  history: reports/tables/custom_cnn_history.json
+
+resnet18:
+  # CPU-only fallback: 49.6k x 64px is ~10 min/epoch on the available i5.
+  # A 4 GB GPU would allow 112px, but the CUDA wheel could not be downloaded.
+  epochs_stage1: 2
+  epochs_stage2: 5
+  batch_size: 64
+  val_batch_size: 128
+  stage1_learning_rate: 0.001
+  stage2_learning_rate: 0.0001
+  weight_decay: 0.0001
+  label_smoothing: 0.03
+  input_size: 64             # ResNet wrapper upsamples 28 -> 64 (2.3x)
+  dropout: 0.20
+  early_stopping_patience: 2
+  checkpoint: saved_models/resnet18.pth
+  history: reports/tables/resnet18_history.json

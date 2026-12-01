@@ -1,0 +1,100 @@
+{
+  "hugging_face_revision": "3dbcb4263fd63a96d6659c7ad6b86af622e66828",
+  "csv_dir": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\data\\raw\\dataset\\extracted",
+  "csv_files": {
+    "csvTrainImages 60k x 784.csv": {
+      "sha256": "19b6723a63697fed1c175c3a46f265c849283913a8efdd14f1f59b12d9e64de2"
+    },
+    "csvTrainLabel 60k x 1.csv": {
+      "sha256": "389038085f1216b2ae01b17b4612b1d7ed6d784da53037b5203c605a81960913"
+    },
+    "csvTestImages.csv": {
+      "sha256": "c4f41b1e933a5aff0b1c672b21ccef205fc41842ef5b9544510b4558485a60d8"
+    },
+    "csvTestLabel 10k x 1.csv": {
+      "sha256": "5d2cacbaefd036242845a58071a0e32f04af020a390a0eb0310a007d65e163f1"
+    }
+  },
+  "splits": {
+    "train": {
+      "hf_rows": 59999,
+      "csv_rows": 60000,
+      "hf_pixel_matches_transposed_csv": 59999,
+      "hf_pixel_matches_raw_csv": 1,
+      "hf_missing_from_csv": [],
+      "n_hf_missing_from_csv": 0,
+      "label_agreement": 59999,
+      "orientation": "transpose(0,2,1) required (MATLAB column-major export)",
+      "csv_rows_not_referenced": 5046,
+      "csv_unique_images_absent_from_hf": 1,
+      "csv_absent_examples": [
+        {
+          "row": 0,
+          "label": 0
+        },
+        {
+          "row": 16831,
+          "label": 1
+        },
+        {
+          "row": 18361,
+          "label": 1
+        },
+        {
+          "row": 19011,
+          "label": 1
+        },
+        {
+          "row": 19391,
+          "label": 1
+        },
+        {
+          "row": 21831,
+          "label": 1
+        },
+        {
+          "row": 21981,
+          "label": 1
+        },
+        {
+          "row": 22431,
+          "label": 1
+        },
+        {
+          "row": 22451,
+          "label": 1
+        },
+        {
+          "row": 22601,
+          "label": 1
+        }
+      ],
+      "passed": true
+    },
+    "test": {
+      "hf_rows": 9999,
+      "csv_rows": 10000,
+      "hf_pixel_matches_transposed_csv": 9999,
+      "hf_pixel_matches_raw_csv": 0,
+      "hf_missing_from_csv": [],
+      "n_hf_missing_from_csv": 0,
+      "label_agreement": 9999,
+      "orientation": "transpose(0,2,1) required (MATLAB column-major export)",
+      "csv_rows_not_referenced": 2,
+      "csv_unique_images_absent_from_hf": 1,
+      "csv_absent_examples": [
+        {
+          "row": 0,
+          "label": 0
+        },
+        {
+          "row": 2281,
+          "label": 1
+        }
+      ],
+      "passed": true
+    }
+  },
+  "conclusion": "The HF release is the same MADBase data as the CSV mirror, reordered. All HF rows match transposed CSV pixels and labels. The HF release omits exactly the first CSV row of each split (label 0), explaining the 59,999/9,999 counts instead of the 60,000/10,000 stated in the card. Other unreferenced CSV rows are exact duplicate copies of images that are present in HF.",
+  "passed": true
+}

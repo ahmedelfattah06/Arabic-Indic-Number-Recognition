@@ -1,0 +1,219 @@
+{
+  "dataset": {
+    "name": "MADBase (Modified Arabic Handwritten Digits Database)",
+    "hf_id": "MagedSaeed/MADBase",
+    "hf_revision": "3dbcb4263fd63a96d6659c7ad6b86af622e66828",
+    "homepage": "https://datacenter.aucegypt.edu/shazeem/",
+    "license": "Publicly available for research use. The Hugging Face dataset card requires citation of the 2007 paper above; no OSI license (e.g. MIT/Apache-2.0) is declared. Treat the data as research-only and cite the paper in derivatives.",
+    "citation": "El-Sherif, Ezzat Ali and Abdelazeem, Sherif. \"A Two-Stage System for Arabic Handwritten Digit Recognition Tested on a New Large Database.\" Artificial Intelligence and Pattern Recognition, 2007, pp. 237-242."
+  },
+  "processed_at_utc": "2026-12-01T17:20:37.794831+00:00",
+  "class_mapping": {
+    "0": "٠",
+    "1": "١",
+    "2": "٢",
+    "3": "٣",
+    "4": "٤",
+    "5": "٥",
+    "6": "٦",
+    "7": "٧",
+    "8": "٨",
+    "9": "٩"
+  },
+  "num_classes": 10,
+  "image_contract": {
+    "shape": [
+      28,
+      28
+    ],
+    "channels": 1,
+    "storage_dtype": "uint8",
+    "model_dtype": "float32",
+    "range": [
+      0.0,
+      1.0
+    ],
+    "polarity": "white ink on black",
+    "storage_location": "data/processed/<split>/{images,labels}.npy"
+  },
+  "preprocessing": {
+    "target_size": 28,
+    "content_size": 20,
+    "invert_if_needed": true,
+    "contrast_stretch": true,
+    "content_threshold_ratio": 0.08,
+    "border_fraction": 0.12,
+    "keep_aspect_ratio": true,
+    "center_by_center_of_mass": true
+  },
+  "splitting": {
+    "validation_fraction_of_train": 0.15,
+    "seed": 42,
+    "stratify": true,
+    "deduplicate_within_official_train": true,
+    "remove_official_train_test_duplicates": true,
+    "near_duplicate": {
+      "enabled": true,
+      "hash_size": 8,
+      "max_hamming": 2,
+      "mae_threshold": 0.0015,
+      "iou_threshold": 0.97
+    },
+    "preserve_official_test": true
+  },
+  "split_policy": "Official 59,999/9,999 HF train/test boundary preserved; official test locked and untouched; official train de-duplicated and split 85/15 into train/validation with stratification and seed 42; test-overlapping train samples removed.",
+  "audit": {
+    "method": {
+      "exact": "SHA-1 over canonical 28x28 pixels",
+      "near": "8x8 dHash Hamming <= 2 as candidate generator, then pixel MAE <= 0.0015 AND binary IoU >= 0.97; same class only",
+      "canonicalization": "ink-bright crop, longest side scaled to 20 px, center-of-mass centered on 28x28 black canvas, uint8 storage"
+    },
+    "official_partition": {
+      "train": 59999,
+      "test": 9999
+    },
+    "within_official_train": {
+      "exact_duplicate_groups": 5023,
+      "duplicate_rows_removed": 5047,
+      "largest_duplicate_group": 8,
+      "group_size_histogram": {
+        "2": 5009,
+        "3": 9,
+        "4": 3,
+        "5": 1,
+        "8": 1
+      },
+      "conflicting_label_groups": 0,
+      "rows_removed": 5047,
+      "pool_after_exact_deduplication": 54952
+    },
+    "official_train_test_leakage": {
+      "exact_train_rows_flagged": 11,
+      "near_train_rows_flagged": 41,
+      "near_pairs": 45,
+      "removed_from_train_pool": 41
+    },
+    "post_split_deduplication": {
+      "train_removed_due_to_validation": 20,
+      "train_validation_near_pairs": 20,
+      "validation_removed_due_to_test": 0,
+      "validation_test_near_pairs": 0
+    },
+    "final_counts": {
+      "train": 46654,
+      "validation": 8237,
+      "test": 9999,
+      "total": 64890
+    },
+    "class_distribution": {
+      "train": {
+        "٠": 4673,
+        "١": 4581,
+        "٢": 4675,
+        "٣": 4675,
+        "٤": 4675,
+        "٥": 4675,
+        "٦": 4675,
+        "٧": 4675,
+        "٨": 4675,
+        "٩": 4675
+      },
+      "validation": {
+        "٠": 825,
+        "١": 812,
+        "٢": 825,
+        "٣": 825,
+        "٤": 825,
+        "٥": 825,
+        "٦": 825,
+        "٧": 825,
+        "٨": 825,
+        "٩": 825
+      },
+      "test": {
+        "٠": 999,
+        "١": 1000,
+        "٢": 1000,
+        "٣": 1000,
+        "٤": 1000,
+        "٥": 1000,
+        "٦": 1000,
+        "٧": 1000,
+        "٨": 1000,
+        "٩": 1000
+      }
+    },
+    "checks": {
+      "official_test_untouched": true,
+      "no_exact_duplicate_leakage_train_validation": true,
+      "no_exact_duplicate_leakage_train_test": true,
+      "no_exact_duplicate_leakage_validation_test": true,
+      "no_source_index_overlap": true,
+      "all_labels_in_range": true
+    },
+    "split_policy": {
+      "validation_fraction_of_official_train": 0.15,
+      "seed": 42,
+      "stratified": true,
+      "official_test_locked": true,
+      "deduplicate_within_official_train": true
+    }
+  },
+  "files": {
+    "train/images.npy": {
+      "sha256": "a5f5e1775cf1a8c51f26f358dbb835344d27a72122e9d25bdca743a2a4376aaf",
+      "bytes": 36576864
+    },
+    "train/labels.npy": {
+      "sha256": "6adc203b0fe6407bac473a7daf6831fea754889b3f865c10b7020d022cff2a2c",
+      "bytes": 373360
+    },
+    "validation/images.npy": {
+      "sha256": "cc63cb86003e4ccfb826d10ce1ad085621d98d66e728be587c025f895dd6a85f",
+      "bytes": 6457936
+    },
+    "validation/labels.npy": {
+      "sha256": "d1485a1e98d255fdf85041df3886ae821394daff6820e43fedb8c035a1c972ce",
+      "bytes": 66024
+    },
+    "test/images.npy": {
+      "sha256": "e464dd9a9d0464cba25a1c9c2ebe80624e55a5c48c49efd7ab29f3d092348872",
+      "bytes": 7839344
+    },
+    "test/labels.npy": {
+      "sha256": "4a434cd59fe8f2966f7743c3795f22dc0b1759540031deac8d45b9ced81b8348",
+      "bytes": 80120
+    },
+    "split_manifest.csv": {
+      "sha256": "606053c62652ada6e7f7cbd122dc3acb7fe828dcbf57e0ec2f69a24b771d1b44",
+      "bytes": 5158686
+    }
+  },
+  "manifest": {
+    "path": "split_manifest.csv",
+    "rows": 64890,
+    "columns": [
+      "split",
+      "local_index",
+      "source_index",
+      "label",
+      "arabic_digit",
+      "source_partition",
+      "image_sha1"
+    ]
+  },
+  "source_provenance": {
+    "hf_id": "MagedSaeed/MADBase",
+    "revision": "3dbcb4263fd63a96d6659c7ad6b86af622e66828",
+    "counts": {
+      "train": 59999,
+      "test": 9999
+    },
+    "raw_array_sha256": {
+      "train/images.npy": "de8286ba4282dcd688d80c4872c8d5921514d04256e6e1d2ce1408664d6301f0",
+      "train/labels.npy": "310223f2eb8a4a9c3566f214d229604d90dd21f6952c911fc44e53e2f1c65214",
+      "test/images.npy": "5a67938803335c17ffc0dc5324ac9da377c14d271a0552861cb2d5ab4994bda0",
+      "test/labels.npy": "4a434cd59fe8f2966f7743c3795f22dc0b1759540031deac8d45b9ced81b8348"
+    }
+  }
+}

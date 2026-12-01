@@ -1,0 +1,25 @@
+{
+  "model": "resnet18",
+  "device": "CPU",
+  "input_size": 64,
+  "stage1_epochs_requested": 2,
+  "stage2_epochs_requested": 5,
+  "stage1_seconds": 292.9154836999951,
+  "stage2_seconds": 1594.4668105000164,
+  "training_seconds": 1887.4335253000027,
+  "epochs_completed": 7,
+  "best_val_accuracy": 0.9947725503281059,
+  "best_epoch": 5,
+  "best_val_metrics": {
+    "val_loss": 0.19934772440945925,
+    "val_accuracy": 0.9947725503281059,
+    "train_loss": 0.1947707636669101,
+    "train_accuracy": 0.9970558580358944,
+    "stage": "stage2_layer4",
+    "stage_epoch": 5
+  },
+  "checkpoint": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\saved_models\\resnet18.pth",
+  "history": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\reports\\tables\\resnet18_history.json",
+  "parameters_total": 11181642,
+  "parameters_trainable_stage1": 5130
+}

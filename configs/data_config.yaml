@@ -1,0 +1,121 @@
+# Data pipeline configuration (dataset preparation, cleaning, preprocessing, splits).
+# This file is authoritative for `src/data/`. Paths are relative to the project root.
+#
+# The primary source is the Hugging Face release. The CSV mirror on disk is only
+# used by `scripts/prepare_data.py verify` as independent provenance evidence;
+# it is never used to build the processed dataset.
+
+project:
+  name: Arabic-Indic Handwritten Number Recognition
+  seed: 42
+
+dataset:
+  name: MADBase
+  # Pinned Hugging Face dataset and commit (verified on 2026-12-01).
+  hf_id: MagedSaeed/MADBase
+  hf_revision: 3dbcb4263fd63a96d6659c7ad6b86af622e66828
+  homepage: https://datacenter.aucegypt.edu/shazeem/
+  paper: >-
+    El-Sherif, Ezzat Ali and Abdelazeem, Sherif. "A Two-Stage System for Arabic
+    Handwritten Digit Recognition Tested on a New Large Database." Artificial
+    Intelligence and Pattern Recognition, 2007, pp. 237-242.
+  license: >-
+    Publicly available for research use. The Hugging Face dataset card requires
+    citation of the 2007 paper above; no OSI license (e.g. MIT/Apache-2.0) is
+    declared. Treat the data as research-only and cite the paper in derivatives.
+  # Counts stated in the dataset card (the classic MADBase benchmark).
+  documented_counts:
+    train: 60000
+    test: 10000
+  # Counts actually present in the pinned Hugging Face revision.
+  expected_counts:
+    train: 59999
+    test: 9999
+  num_classes: 10
+  image_size: 28
+  channels: 1
+  # MADBase stores white ink on a black background; verified in EDA.
+  foreground: bright
+  # HF feature schema: image (PIL, mode L, 28x28 PNG), label (int64, 0..9).
+  features:
+    image: image
+    label: label
+
+source:
+  # Materialized arrays + downloaded parquet/README for offline reproducibility.
+  raw_dir: data/raw/hf_madbase
+  download_dir: data/raw/hf_madbase/source
+  # Legacy CSV mirror used exclusively for independent verification.
+  csv_mirror_dir: data/raw/dataset/extracted
+
+paths:
+  processed_dir: data/processed
+  reports_dir: reports
+  figures_dir: reports/figures
+  tables_dir: reports/tables
+
+splitting:
+  validation_fraction_of_train: 0.15
+  seed: 42
+  stratify: true
+  # Keep one canonical copy of every exact duplicate inside the official train
+  # split, then remove train samples that duplicate the locked test split.
+  deduplicate_within_official_train: true
+  remove_official_train_test_duplicates: true
+  near_duplicate:
+    enabled: true
+    hash_size: 8
+    max_hamming: 2
+    mae_threshold: 0.0015
+    iou_threshold: 0.97
+  # The official test split is never sampled, reordered, deduplicated or edited.
+  preserve_official_test: true
+
+preprocessing:
+  target_size: 28
+  content_size: 20
+  # Ink-bright crop with a dark border; polarity is detected, not assumed.
+  invert_if_needed: true
+  contrast_stretch: true
+  content_threshold_ratio: 0.08
+  border_fraction: 0.12
+  # Resampling method is chosen automatically: INTER_AREA for downscale,
+  # INTER_CUBIC for upscale. No rotation/shear/elastic warp is applied.
+  keep_aspect_ratio: true
+  center_by_center_of_mass: true
+
+dataloader:
+  batch_size: 128
+  validation_batch_size: 256
+  test_batch_size: 256
+  num_workers: 2
+  pin_memory: auto
+  drop_last: false
+  persistent_workers: false
+  # Augmentation is training-only and label preserving.
+  augmentation:
+    enabled: true
+    degrees: 7.0
+    translate: 0.06
+    scale_min: 0.92
+    scale_max: 1.08
+    blur_probability: 0.15
+
+# Model-facing contract. ResNet-specific channel repetition, resizing and
+# ImageNet normalization are intentionally NOT part of this shared pipeline.
+model_input:
+  shape: [1, 28, 28]
+  dtype: float32
+  range: [0.0, 1.0]
+  polarity: white_ink_on_black
+  class_mapping:
+    0: "٠"
+    1: "١"
+    2: "٢"
+    3: "٣"
+    4: "٤"
+    5: "٥"
+    6: "٦"
+    7: "٧"
+    8: "٨"
+    9: "٩"

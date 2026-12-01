@@ -1,0 +1,97 @@
+{
+  "method": {
+    "exact": "SHA-1 over canonical 28x28 pixels",
+    "near": "8x8 dHash Hamming <= 2 as candidate generator, then pixel MAE <= 0.0015 AND binary IoU >= 0.97; same class only",
+    "canonicalization": "ink-bright crop, longest side scaled to 20 px, center-of-mass centered on 28x28 black canvas, uint8 storage"
+  },
+  "official_partition": {
+    "train": 59999,
+    "test": 9999
+  },
+  "within_official_train": {
+    "exact_duplicate_groups": 5023,
+    "duplicate_rows_removed": 5047,
+    "largest_duplicate_group": 8,
+    "group_size_histogram": {
+      "2": 5009,
+      "3": 9,
+      "4": 3,
+      "5": 1,
+      "8": 1
+    },
+    "conflicting_label_groups": 0,
+    "rows_removed": 5047,
+    "pool_after_exact_deduplication": 54952
+  },
+  "official_train_test_leakage": {
+    "exact_train_rows_flagged": 11,
+    "near_train_rows_flagged": 41,
+    "near_pairs": 45,
+    "removed_from_train_pool": 41
+  },
+  "post_split_deduplication": {
+    "train_removed_due_to_validation": 20,
+    "train_validation_near_pairs": 20,
+    "validation_removed_due_to_test": 0,
+    "validation_test_near_pairs": 0
+  },
+  "final_counts": {
+    "train": 46654,
+    "validation": 8237,
+    "test": 9999,
+    "total": 64890
+  },
+  "class_distribution": {
+    "train": {
+      "٠": 4673,
+      "١": 4581,
+      "٢": 4675,
+      "٣": 4675,
+      "٤": 4675,
+      "٥": 4675,
+      "٦": 4675,
+      "٧": 4675,
+      "٨": 4675,
+      "٩": 4675
+    },
+    "validation": {
+      "٠": 825,
+      "١": 812,
+      "٢": 825,
+      "٣": 825,
+      "٤": 825,
+      "٥": 825,
+      "٦": 825,
+      "٧": 825,
+      "٨": 825,
+      "٩": 825
+    },
+    "test": {
+      "٠": 999,
+      "١": 1000,
+      "٢": 1000,
+      "٣": 1000,
+      "٤": 1000,
+      "٥": 1000,
+      "٦": 1000,
+      "٧": 1000,
+      "٨": 1000,
+      "٩": 1000
+    }
+  },
+  "checks": {
+    "official_test_untouched": true,
+    "no_exact_duplicate_leakage_train_validation": true,
+    "no_exact_duplicate_leakage_train_test": true,
+    "no_exact_duplicate_leakage_validation_test": true,
+    "no_source_index_overlap": true,
+    "all_labels_in_range": true
+  },
+  "split_policy": {
+    "validation_fraction_of_official_train": 0.15,
+    "seed": 42,
+    "stratified": true,
+    "official_test_locked": true,
+    "deduplicate_within_official_train": true
+  }
+}

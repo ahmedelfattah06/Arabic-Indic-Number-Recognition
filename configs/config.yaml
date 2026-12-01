@@ -1,0 +1,52 @@
+# Application / data-preparation configuration.
+# Paths are relative to the project root. No machine-specific paths belong here.
+project:
+  name: Arabic-Indic Handwritten Number Recognition
+  seed: 42
+
+paths:
+  raw_dir: data/raw
+  madbase_csv_dir: data/raw/dataset/extracted
+  processed_dir: data/processed
+  saved_models_dir: saved_models
+  reports_dir: reports
+  collected_dir: data/raw/collected_samples
+
+data:
+  num_classes: 10
+  image_size: 28
+  official_test_fraction: 0.142857   # 10k / 70k, preserved as the locked test set
+  validation_fraction_of_train: 0.15 # 9k of the 60k official training images
+  duplicate_hash_size: 8             # 8x8 difference hash (candidate generator)
+  duplicate_max_hamming: 2
+  # dHash alone is too permissive for similar glyphs (e.g. ١). Candidates must
+  # also pass pixel-level verification:
+  duplicate_near_mae: 0.0015         # mean absolute pixel difference in [0,1]
+  duplicate_near_iou: 0.97           # binary shape intersection-over-union
+
+preprocessing:
+  target_size: 28
+  content_size: 20
+  threshold_method: otsu
+  denoise_kernel: 3
+  clahe_clip_limit: 2.0
+  clahe_tile_grid: 8
+  border_fraction: 0.03
+
+segmentation:
+  min_area: 6
+  min_height: 3
+  merge_gap_ratio: 0.18
+  merge_vertical_overlap: 0.35
+  padding_ratio: 0.12
+  touching_width_ratio: 1.60
+  projection_valley_ratio: 0.30
+  split_touching: false
+  reading_order: ltr
+
+reading_order: ltr
+
+app:
+  default_model: custom_cnn
+  max_upload_mb: 10
+

@@ -1,0 +1,70 @@
+{
+  "model": "custom_cnn",
+  "number": "٧٦",
+  "ascii_number": "76",
+  "integer_value": 76,
+  "overall_confidence": 0.9319972220714728,
+  "min_confidence": 0.8945725560188293,
+  "processing_time_ms": 40.34109995700419,
+  "reading_order": "ltr",
+  "digit_count": 2,
+  "warnings": [],
+  "digits": [
+    {
+      "label": 7,
+      "arabic": "٧",
+      "confidence": 0.9709875583648682,
+      "bbox": [
+        22,
+        26,
+        39,
+        41
+      ],
+      "top3": [
+        {
+          "label": 7,
+          "arabic": "٧",
+          "probability": 0.9709875583648682
+        },
+        {
+          "label": 5,
+          "arabic": "٥",
+          "probability": 0.010767585597932339
+        },
+        {
+          "label": 3,
+          "arabic": "٣",
+          "probability": 0.003025267506018281
+        }
+      ]
+    },
+    {
+      "label": 6,
+      "arabic": "٦",
+      "confidence": 0.8945725560188293,
+      "bbox": [
+        96,
+        38,
+        27,
+        39
+      ],
+      "top3": [
+        {
+          "label": 6,
+          "arabic": "٦",
+          "probability": 0.8945725560188293
+        },
+        {
+          "label": 9,
+          "arabic": "٩",
+          "probability": 0.0236374381929636
+        },
+        {
+          "label": 8,
+          "arabic": "٨",
+          "probability": 0.016438715159893036
+        }
+      ]
+    }
+  ]
+}
