@@ -1,4 +1,4 @@
-# الشرح التقني للمشروع
+﻿# الشرح التقني للمشروع
 
 ## نظام التعرف على الأعداد المكتوبة بخط اليد بالأرقام العربية-الهندية
 
@@ -686,7 +686,7 @@ reports/tables/dataset_metadata.json
 
 ### 12.4 نظام التصميم البصري
 
-إعادة التصميم موجودة في `app/utils.py:22-741` و`app/components/result_view.py`.
+إعادة التصميم موجودة في `app/utils.py:22-748` و`app/components/result_view.py`.
 
 **الهوية**
 
@@ -888,10 +888,10 @@ python -m pytest -q
 | اختبار الأعداد | `src/evaluation/number_eval.py:41-160` |
 | تقييم الاختبار | `src/evaluation/evaluate.py:29-191` |
 | المقارنة | `src/evaluation/comparison.py:24-151` |
-| صفحة Streamlit | `app/app.py:52-431` |
+| صفحة Streamlit | `app/app.py:52-430` |
 | نصوص عربي/إنجليزي | `app/i18n.py:1-319` |
-| التصميم / RTL / المظهر | `app/utils.py:22-741` |
-| عرض النتيجة | `app/components/result_view.py:19-192` |
+| التصميم / RTL / المظهر | `app/utils.py:22-748` |
+| عرض النتيجة | `app/components/result_view.py:19-191` |
 | مظهر Streamlit الأساسي | `.streamlit/config.toml:1-7` |
 
 ---

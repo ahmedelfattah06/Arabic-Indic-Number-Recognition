@@ -688,7 +688,15 @@ def inject_css(lang: str = "en", theme: str = "light") -> None:
             .digit-tile img { direction: ltr; }
             .digit-tile { text-align: center; }
             [data-testid="stFileUploaderDropzone"] { text-align: right; }
-            [data-testid="stFileUploaderDropzone"] button { direction: ltr; }
+            /* Streamlit's internal uploader copy is English-only. In Arabic mode
+               hide that copy and keep a clearly labelled Arabic action button. */
+            [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
+            [data-testid="stFileUploaderDropzone"] button p { display: none; }
+            [data-testid="stFileUploaderDropzone"] button { direction: rtl; }
+            [data-testid="stFileUploaderDropzone"] button::after {
+              content: "اختر ملفًا"; font-family: var(--font-ui);
+              font-weight: 600; font-size: .86rem;
+            }
             div[data-testid="stTabs"] [data-baseweb="tab-list"] { direction: rtl; }
             </style>
             """,

@@ -1,4 +1,4 @@
-# Project Technical Documentation
+﻿# Project Technical Documentation
 
 **Project:** Arabic-Indic Handwritten Number Recognition  
 **Repository:** `Arabic-Indic-Number-Recognition`  
@@ -830,7 +830,7 @@ forced visible, sized, and styled so it can reopen the 300 px sidebar.
 
 ### 12.4 Visual design system
 
-The redesign is in `app/utils.py:22-741` and
+The redesign is in `app/utils.py:22-748` and
 `app/components/result_view.py`.
 
 **Identity**
@@ -1063,10 +1063,10 @@ exception.
 | Number benchmark | `src/evaluation/number_eval.py:41-160` |
 | Locked evaluation | `src/evaluation/evaluate.py:29-191` |
 | Comparison | `src/evaluation/comparison.py:24-151` |
-| Streamlit page | `app/app.py:52-431` |
+| Streamlit page | `app/app.py:52-430` |
 | Arabic/English strings | `app/i18n.py:1-319` |
-| Design system / RTL / theme | `app/utils.py:22-741` |
-| Result rendering | `app/components/result_view.py:19-192` |
+| Design system / RTL / theme | `app/utils.py:22-748` |
+| Result rendering | `app/components/result_view.py:19-191` |
 | Streamlit base theme | `.streamlit/config.toml:1-7` |
 
 ---

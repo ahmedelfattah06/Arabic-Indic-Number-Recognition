@@ -316,4 +316,3 @@ def t(lang: str, key: str, **values: Any) -> str:
         except (KeyError, ValueError):
             return template
     return template
-
