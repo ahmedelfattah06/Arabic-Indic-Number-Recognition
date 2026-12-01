@@ -15,6 +15,10 @@ two PyTorch models on the same locked test data:
 A Streamlit application exposes the shared pipeline, and a scientific comparison
 report records only measured results.
 
+- [Technical documentation (English)](reports/PROJECT_TECHNICAL_DOCUMENTATION.md)
+- [الشرح التقني (العربية)](reports/PROJECT_EXPLANATION_AR.md)
+- [Model comparison report](reports/comparison_report.md)
+
 ---
 
 ## 1. Problem and objectives
@@ -392,4 +396,3 @@ artifacts and do not start training automatically.
 Source code: MIT (`LICENSE`). MADBase, ImageNet weights, and the independent
 real-image set are third-party materials and are **not** covered by the MIT
 license. Check their terms before redistribution.
-
