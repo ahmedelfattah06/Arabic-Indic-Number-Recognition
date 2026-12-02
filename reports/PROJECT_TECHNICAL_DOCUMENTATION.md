@@ -1,4 +1,4 @@
-﻿# Project Technical Documentation
+# Project Technical Documentation
 
 **Project:** Arabic-Indic Handwritten Number Recognition  
 **Repository:** `Arabic-Indic-Number-Recognition`  
@@ -108,8 +108,6 @@ and applies ImageNet normalization inside its wrapper
 | `pytest.ini` | Test discovery restricted to `tests/`; excludes data, models, environments. |
 | `LICENSE` | MIT for source only; third-party data/weights excluded. |
 | `.gitignore` | Excludes raw data, processed arrays, virtualenvs, model checkpoints, caches. |
-| `Arabic-Indic_Number_Recognition_Project_Plan.docx` | Original assignment/plan document. |
-| `Arabic_Indic_Number_Recognition_Project_Final.html` | Original assignment HTML. |
 
 ### 3.2 `configs/`
 
