@@ -15,9 +15,14 @@ venv/
 data/raw/**
 !data/raw/README.md
 !data/raw/**/README.md
-!data/raw/collected_samples/README.md
+!data/raw/collected_samples/
+!data/raw/collected_samples/**
 data/processed/*
 !data/processed/.gitkeep
+!data/processed/collected_holdout/
+!data/processed/collected_holdout/**
+!data/processed/collected_manifest.csv
+!data/processed/collected_summary.json
 
 # Models are generated artifacts. They are delivered separately from Git.
 saved_models/*.pth

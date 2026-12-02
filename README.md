@@ -141,10 +141,20 @@ fails if the transpose is removed.
 
 ### Adding volunteer samples
 
-Put one cropped digit per image under
+A real prepared set is included: **22 reviewed digit crops** from `writer01`
+(class folders `1/`–`9/`) and **3 complete numbers** — `١١`, `٨٩١٥`, `٢٣٧٩`.
+There is no handwritten ٠ and only one ٦; this limitation is documented. The
+original 20 phone photos are retained under
+`data/raw/collected_samples/original_photos/`. The crops are kept separate in
+`data/processed/collected_holdout/` and were **not** used for training or in the
+locked MADBase test set.
+
+Review images: `reports/figures/collected_samples_grid.png` and
+`reports/figures/collected_numbers_grid.png`.
+
+To add more samples, put one cropped digit per image under
 `data/raw/collected_samples/<0..9>/writerID_*.png`. Keep writer IDs so splits are
-group-aware. See `data/README.md` for the capture protocol. These samples are not
-used for the reported benchmark results.
+group-aware. See `data/raw/collected_samples/README.md` for the full workflow.
 
 ## 5. Preprocessing
 
@@ -301,6 +311,7 @@ Features:
 - every digit crop with Arabic label, confidence, and top-3 probabilities;
 - reconstructed Arabic-Indic number and ASCII sequence;
 - inference time, checkpoint size, best validation accuracy;
+- demo selector containing generated pages + the three real `writer01` numbers;
 - clear errors for missing checkpoints, invalid images, no digits, and failures.
 
 The UI calls the same `RecognitionPipeline` used by evaluation; there is no

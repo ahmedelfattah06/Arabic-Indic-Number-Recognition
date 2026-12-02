@@ -94,7 +94,23 @@ Hugging Face release with seed 42.
 
 ## Adding your own handwritten samples
 
-The project accepts a small real-handwriting set without contaminating the
+### Current collected set (`writer01`)
+
+A real handwriting set has been reviewed and prepared from 20 phone photos:
+
+- **22 isolated digit crops**, class folders `1/`–`9/`.
+- Class counts: `١=3, ٢=2, ٣=4, ٤=2, ٥=2, ٦=1, ٧=2, ٨=2, ٩=4`.
+- **No handwritten ٠** and only one ٦; this is an honest data limitation.
+- **3 complete numbers**: `١١`, `٨٩١٥`, `٢٣٧٩`, all verified through the
+  full recognition pipeline.
+- Original photos are kept in `data/raw/collected_samples/original_photos/`.
+- These samples are **not** used in training or in the locked MADBase test
+  partition; they are prepared as `data/processed/collected_holdout/`.
+
+See `data/raw/collected_samples/README.md` and
+`reports/figures/collected_samples_grid.png`.
+
+The project also accepts a larger volunteer set without contaminating the
 locked benchmark:
 
 ```text

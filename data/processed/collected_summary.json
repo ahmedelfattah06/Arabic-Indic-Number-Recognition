@@ -1,0 +1,22 @@
+{
+  "source": "data/raw/collected_samples",
+  "destination": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\data\\processed\\collected_holdout",
+  "added": 22,
+  "skipped": 0,
+  "writers": [
+    "writer01"
+  ],
+  "class_distribution": {
+    "٣": 4,
+    "٩": 4,
+    "١": 3,
+    "٤": 2,
+    "٢": 2,
+    "٥": 2,
+    "٧": 2,
+    "٨": 2,
+    "٦": 1
+  },
+  "warnings": [],
+  "note": "The locked MADBase test partition is never modified."
+}

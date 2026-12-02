@@ -255,6 +255,24 @@ reports/tables/dataset_metadata.json
 
 `src/data/collected.py` يتحقق من الصور في `data/raw/collected_samples/<0..9>/writerID_*.png`، ويحوّلها قانونيًا، ويرفض الصور الفارغة، ويفحص تكرار SHA-1 مقابل الوجهة ومجموعة الاختبار المقفلة، ثم يضيفها إلى التدريب أو إلى `data/processed/collected_holdout/`. لا يعدّل مجموعة الاختبار (`src/data/collected.py:70-138`).
 
+### 4.7 مجموعة الكتابة الجاهزة writer01
+
+جُهّزت مجموعة حقيقية من 20 صورة هاتف:
+
+- 22 قصّة رقم منفردة في `data/raw/collected_samples/<1..9>/`.
+- التوزيع: ١=3، ٢=2، ٣=4، ٤=2، ٥=2، ٦=1، ٧=2، ٨=2، ٩=4.
+- لا توجد عيّنة مكتوبة للرقم ٠، ويوجد مثال واحد فقط للرقم ٦؛ وهذا قيد موثّق.
+- 3 أعداد كاملة: `١١`، `٨٩١٥`، `٢٣٧٩`، وكلها توقعها خط الأنابيب بشكل صحيح
+  (`reports/tables/collected_numbers_pipeline.json`).
+- الصور الأصلية في `data/raw/collected_samples/original_photos/`.
+- المصفوفات المعالجة في `data/processed/collected_holdout/`، وهي ليست تدريبًا
+  وليست مجموعة الاختبار المقفلة.
+- صور المراجعة: `reports/figures/collected_samples_grid.png` و
+  `reports/figures/collected_numbers_grid.png`.
+
+رُوجعت التسميات على صور ثنائية مكبّرة، ومع توافق النموذجين كفحص مساعد.
+ويحتفظ `labels_digits.csv` بالمصدر والمربع وثقة النموذج للمراجعة.
+
 ---
 
 ## 5. المعالجة المسبقة للصفحة
@@ -886,8 +904,8 @@ python -m pytest -q
 | اختبار الأعداد | `src/evaluation/number_eval.py:41-160` |
 | تقييم الاختبار | `src/evaluation/evaluate.py:29-191` |
 | المقارنة | `src/evaluation/comparison.py:24-151` |
-| صفحة Streamlit | `app/app.py:52-430` |
-| نصوص عربي/إنجليزي | `app/i18n.py:1-319` |
+| صفحة Streamlit | `app/app.py:52-436` |
+| نصوص عربي/إنجليزي | `app/i18n.py:1-318` |
 | التصميم / RTL / المظهر | `app/utils.py:22-748` |
 | عرض النتيجة | `app/components/result_view.py:19-191` |
 | مظهر Streamlit الأساسي | `.streamlit/config.toml:1-7` |

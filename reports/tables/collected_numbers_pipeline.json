@@ -1,0 +1,92 @@
+[
+  {
+    "file": "writer01_number_11.jpeg",
+    "target": "11",
+    "predicted": "11",
+    "correct": true,
+    "confidence": 0.9687,
+    "digits": 2,
+    "boxes": [
+      [
+        257,
+        514,
+        180,
+        369
+      ],
+      [
+        440,
+        490,
+        185,
+        393
+      ]
+    ]
+  },
+  {
+    "file": "writer01_number_8915.jpeg",
+    "target": "8915",
+    "predicted": "8915",
+    "correct": true,
+    "confidence": 0.9795,
+    "digits": 4,
+    "boxes": [
+      [
+        219,
+        462,
+        220,
+        301
+      ],
+      [
+        563,
+        416,
+        174,
+        347
+      ],
+      [
+        985,
+        438,
+        55,
+        254
+      ],
+      [
+        1251,
+        436,
+        189,
+        218
+      ]
+    ]
+  },
+  {
+    "file": "writer01_number_2379.jpeg",
+    "target": "2379",
+    "predicted": "2379",
+    "correct": true,
+    "confidence": 0.9811,
+    "digits": 4,
+    "boxes": [
+      [
+        269,
+        360,
+        98,
+        156
+      ],
+      [
+        452,
+        334,
+        135,
+        177
+      ],
+      [
+        691,
+        368,
+        118,
+        124
+      ],
+      [
+        894,
+        337,
+        102,
+        182
+      ]
+    ]
+  }
+]

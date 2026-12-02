@@ -301,6 +301,25 @@ blank images, checks SHA-1 duplicates against the destination and locked test,
 and writes either to training or `data/processed/collected_holdout/`. It never
 edits the locked test partition (`src/data/collected.py:70-138`).
 
+### 4.7 Prepared writer01 handwriting set
+
+A real set was prepared from 20 phone photos:
+
+- 22 reviewed isolated digit crops in `data/raw/collected_samples/<1..9>/`;
+- class counts: ١=3, ٢=2, ٣=4, ٤=2, ٥=2, ٦=1, ٧=2, ٨=2, ٩=4;
+- no handwritten ٠ and only one ٦ (documented limitation);
+- 3 complete numbers: `١١`, `٨٩١٥`, `٢٣٧٩`, all reproduced correctly by the
+  full pipeline (`reports/tables/collected_numbers_pipeline.json`);
+- original photos in `data/raw/collected_samples/original_photos/`;
+- processed arrays in `data/processed/collected_holdout/` (not training, not
+  the locked test set);
+- review grids in `reports/figures/collected_samples_grid.png` and
+  `reports/figures/collected_numbers_grid.png`.
+
+Labels were reviewed against enlarged binarized glyphs and the consensus of both
+models; `labels_digits.csv` retains source boxes and model confidence for
+verification.
+
 ---
 
 ## 5. Page preprocessing
@@ -1061,8 +1080,8 @@ exception.
 | Number benchmark | `src/evaluation/number_eval.py:41-160` |
 | Locked evaluation | `src/evaluation/evaluate.py:29-191` |
 | Comparison | `src/evaluation/comparison.py:24-151` |
-| Streamlit page | `app/app.py:52-430` |
-| Arabic/English strings | `app/i18n.py:1-319` |
+| Streamlit page | `app/app.py:52-436` |
+| Arabic/English strings | `app/i18n.py:1-318` |
 | Design system / RTL / theme | `app/utils.py:22-748` |
 | Result rendering | `app/components/result_view.py:19-191` |
 | Streamlit base theme | `.streamlit/config.toml:1-7` |

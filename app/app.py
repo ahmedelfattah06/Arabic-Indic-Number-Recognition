@@ -84,14 +84,20 @@ def get_pipeline(model_name: str, reading_order: str):
 
 
 def _demo_images() -> list[Path]:
-    directory = resolve_path("reports/figures/demo_numbers")
-    if not directory.is_dir():
-        return []
-    return sorted(
-        path
-        for path in directory.iterdir()
-        if path.suffix.lower() in {".png", ".jpg", ".jpeg"}
-    )
+    directories = [
+        resolve_path("reports/figures/demo_numbers"),
+        resolve_path("data/raw/collected_samples/numbers"),
+    ]
+    images: list[Path] = []
+    for directory in directories:
+        if not directory.is_dir():
+            continue
+        images.extend(
+            path
+            for path in directory.iterdir()
+            if path.suffix.lower() in {".png", ".jpg", ".jpeg"}
+        )
+    return sorted(images, key=lambda path: path.name)
 
 
 def _topbar(lang: str) -> None:
@@ -324,15 +330,15 @@ def main() -> None:
             return
     elif demos:
         with st.expander(t(lang, "demo_expander")):
+            placeholder = t(lang, "demo_placeholder")
             demo_choice = st.selectbox(
                 t(lang, "demo_label"),
-                [t(lang, "demo_placeholder")] + [path.name for path in demos],
+                [placeholder] + [path.name for path in demos],
                 label_visibility="collapsed",
             )
-            if demo_choice != t(lang, "demo_placeholder"):
-                image = cv2.imread(
-                    str(resolve_path("reports/figures/demo_numbers") / demo_choice)
-                )
+            if demo_choice != placeholder:
+                selected = next(path for path in demos if path.name == demo_choice)
+                image = cv2.imread(str(selected))
                 source_name = demo_choice
 
     if image is None:
