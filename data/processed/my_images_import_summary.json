@@ -50,5 +50,6 @@
   ],
   "applied": true,
   "last_run_applied": false,
-  "note": "Imported samples are training-only. Do not report them as independent test accuracy."
+  "note": "Imported samples are training-only. Both v2 checkpoints were retrained from scratch on the 46,984 pool; do not report them as independent test accuracy.",
+  "retraining_version": "v2"
 }

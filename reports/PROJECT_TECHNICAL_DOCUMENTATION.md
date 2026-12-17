@@ -34,13 +34,13 @@ The project has two trained models:
 
 | Model | File | Parameters | Locked-test digit accuracy |
 |---|---|---:|---:|
-| Custom CNN | `saved_models/custom_cnn.pth` | 300,234 | 99.21% |
-| ResNet18 | `saved_models/resnet18.pth` | 11,181,642 | 99.13% |
+| Custom CNN | `saved_models/custom_cnn.pth` | 300,234 | 99.43% |
+| ResNet18 | `saved_models/resnet18.pth` | 11,181,642 | 99.18% |
 
 The full-number benchmark is derived by assembling 500 multi-digit pages from
-locked test digits. The CNN reaches 92.80% exact sequence accuracy; ResNet18
-reaches 94.60%. The independent real-handwriting set exposes a large domain gap
-(56.89%/62.76% direct, 65.89%/66.02% through the full pipeline).
+locked test digits. The v2 CNN reaches 95.20% exact sequence accuracy; ResNet18
+reaches 93.80%. The independent real-handwriting set still exposes a domain gap
+(v2: 68.58%/62.17% direct, 66.77%/66.40% through the full pipeline).
 
 ---
 
@@ -293,9 +293,9 @@ training pool is **46,984**; validation/test remain byte-for-byte unchanged
 > final exact-duplicate cleanup was still being finalized; their loaders reported
 > 49,590 train / 8,991 validation. Later, 330 confirmed `my-images` digits were
 > appended to training only (46,984 effective). The removed MADBase rows were
-> duplicate copies, not test rows. The locked test partition is identical, but the
-> shipped checkpoints were not retrained; strict reproduction on the current
-> arrays requires retraining both models.
+> duplicate copies, not test rows. The locked test partition is identical. The
+> shipped v2 checkpoints were retrained from scratch on the final 46,984 pool;
+> v1 is retained only for the before/after comparison.
 
 ### 4.6 Volunteer samples
 
@@ -356,9 +356,11 @@ only to train, adds `writer_id` to the split manifest, and verifies validation/t
 hashes before/after.
 
 This import was applied: **46,654 → 46,984 train**; validation 8,237 and test
-9,999 are unchanged. The existing checkpoints were **not retrained**; the
-published benchmark metrics still belong to the original checkpoints. The 330
-new samples are training-only and are not an independent test set.
+9,999 are unchanged. Both models were then **retrained from scratch** on the
+46,984 pool (v2). The v1 checkpoints and metrics are preserved locally under
+`reports/backups/v1_20261217/`; the before/after comparison is
+`reports/retraining_v2_report.md`. The 330 new samples are training-only and are
+not an independent test set.
 
 ---
 
@@ -668,14 +670,13 @@ algorithms with `warn_only=True`. Training scripts set CPU thread count from
 - early stopping patience 4;
 - saves best checkpoint, JSON history, and training summary.
 
-Actual run: 7 epochs before early stop, 1,152 s (19.2 min), best validation
-accuracy 99.53%.
+Actual v2 run: 12 epochs, 850 s (14.2 min), best validation accuracy 99.76%.
 
 ### 10.4 ResNet18 experiment
 
 `src/training/train_resnet.py:22-143` writes stage times, best validation
-accuracy, checkpoint, history, and parameter counts. Actual run: 1,887 s
-(31.5 min), best validation 99.48%.
+accuracy, checkpoint, history, and parameter counts. Actual v2 run: 1,613 s
+(26.9 min), best validation 99.64%.
 
 ### 10.5 Checkpoint format
 
@@ -779,29 +780,29 @@ From `reports/tables/model_comparison.md` and the model evaluation JSONs:
 
 | Metric | Custom CNN | ResNet18 |
 |---|---:|---:|
-| Digit accuracy | **99.21%** | 99.13% |
-| Macro F1 | **99.21%** | 99.13% |
-| Locked-test loss | **0.0470** | 0.0567 |
-| Full-number accuracy (pipeline) | 92.80% | **94.60%** |
-| Full-number accuracy (oracle grouping) | **97.00%** | 95.80% |
+| Digit accuracy | **99.43%** | 99.18% |
+| Macro F1 | **99.43%** | 99.18% |
+| Locked-test loss | **0.0390** | 0.0523 |
+| Full-number accuracy (pipeline) | **95.20%** | 93.80% |
+| Full-number accuracy (oracle grouping) | **98.80%** | 96.20% |
 | Number length accuracy | 98.40% | **98.40%** |
-| Training time (CPU) | **1,152 s** | 1,887 s |
+| Training time (CPU) | **850 s** | 1,613 s |
 | Checkpoint size | **1.16 MiB** | 42.73 MiB |
-| Single-digit inference | **1.61 ms** | 5.45 ms |
-| Full-number inference | **6.91 ms** | 16.86 ms |
-| Real-image accuracy, direct | 56.89% | **62.76%** |
-| Real-image accuracy, full pipeline | 65.89% | **66.02%** |
+| Single-digit inference | **1.57 ms** | 4.84 ms |
+| Full-number inference | **8.02 ms** | 17.30 ms |
+| Real-image accuracy, direct | **68.58%** | 62.17% |
+| Real-image accuracy, full pipeline | **66.77%** | 66.40% |
 
 Per-class recall:
 
 | Digit | ٠ | ١ | ٢ | ٣ | ٤ | ٥ | ٦ | ٧ | ٨ | ٩ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| CNN | 97.10 | 99.20 | 99.80 | 99.50 | 99.10 | 99.10 | 99.50 | 99.80 | 99.40 | 99.60 |
-| ResNet18 | 99.20 | 99.00 | 98.80 | 99.60 | 99.40 | 96.90 | 99.20 | 99.90 | 99.70 | 99.60 |
+| CNN | 99.30 | 99.20 | 99.40 | 99.70 | 99.60 | 98.30 | 99.70 | 99.90 | 99.60 | 99.60 |
+| ResNet18 | 98.70 | 99.00 | 99.30 | 99.40 | 99.50 | 97.20 | 99.80 | 99.80 | 99.60 | 99.50 |
 
 Interpretation:
 
-- digit accuracy is saturated; the 0.08 pp difference is 8 images;
+- digit accuracy is saturated; the 0.25 pp difference is 25 images;
 - the main residual confusions are ٠↔٥ and occasional ٣/٤/٩;
 - full-number accuracy is lower because one wrong/split/merged component breaks
   the whole sequence;
@@ -1081,12 +1082,11 @@ exception.
 1. **Writer-independent evaluation is not provable.** The release omits writer
    IDs. Exact and near-duplicate leakage was removed, but writer groups remain
    unknown.
-2. **Training-data version drift.** Models were trained on the preceding
-   duplicate-clean MADBase arrays (49,590 / 8,991). The MADBase-only split is
-   46,654 / 8,237 / 9,999, and 330 confirmed `my-images` digits were later
-   appended to training (46,984 effective). The test partition is unchanged, so
-   the shipped metrics still describe the shipped checkpoints, but the models
-   have not been retrained on the new pool.
+2. **Historical v1 drift, resolved for v2.** The original v1 checkpoints were
+   trained on the preceding duplicate-clean MADBase arrays (49,590 / 8,991).
+   Later, 330 confirmed `my-images` digits were appended to training (46,984),
+   and both shipped v2 checkpoints were retrained from scratch on that pool. The
+   test partition is unchanged. v1 is retained only for comparison.
 3. **ResNet18 used 64×64**, not 112/224, because CUDA wheels were unavailable in
    the execution environment.
 4. **Touching-digit splitting is disabled by default.** It is implemented and

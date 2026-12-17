@@ -1,0 +1,68 @@
+{
+  "source": "reports/backups/v1_20261217 vs current v2 checkpoints",
+  "train_pool": 46984,
+  "validation": 8237,
+  "test": 9999,
+  "seed": 42,
+  "rows": [
+    {
+      "model": "custom_cnn",
+      "v1": {
+        "digit_accuracy": 0.9920992099209921,
+        "full_number_pipeline": 0.928,
+        "oracle_grouping": 0.97,
+        "real_direct": 0.5688770053475936,
+        "real_pipeline": 0.6589304812834225
+      },
+      "v2": {
+        "digit_accuracy": 0.9942994299429943,
+        "full_number_pipeline": 0.952,
+        "oracle_grouping": 0.988,
+        "real_direct": 0.6857754010695187,
+        "real_pipeline": 0.6677005347593583
+      },
+      "delta": {
+        "digit_accuracy": 0.002200220022002153,
+        "full_number_pipeline": 0.02399999999999991,
+        "oracle_grouping": 0.018000000000000016,
+        "real_direct": 0.11689839572192517,
+        "real_pipeline": 0.008770053475935846
+      }
+    },
+    {
+      "model": "resnet18",
+      "v1": {
+        "digit_accuracy": 0.9912991299129913,
+        "full_number_pipeline": 0.946,
+        "oracle_grouping": 0.958,
+        "real_direct": 0.6275935828877005,
+        "real_pipeline": 0.6602139037433155
+      },
+      "v2": {
+        "digit_accuracy": 0.9917991799179918,
+        "full_number_pipeline": 0.938,
+        "oracle_grouping": 0.962,
+        "real_direct": 0.6217112299465241,
+        "real_pipeline": 0.6639572192513369
+      },
+      "delta": {
+        "digit_accuracy": 0.0005000500050005297,
+        "full_number_pipeline": -0.008000000000000007,
+        "oracle_grouping": 0.0040000000000000036,
+        "real_direct": -0.00588235294117645,
+        "real_pipeline": 0.0037433155080214275
+      }
+    }
+  ],
+  "checkpoints": {
+    "custom_cnn": {
+      "sha256": "9e6b6050e00b2ba4564450931d8d367307d6d07dae74f744e65d561fa5e19f0e",
+      "bytes": 1220597
+    },
+    "resnet18": {
+      "sha256": "bc9c130735ffbe5cd895bf9eb16f286faca2158562ded83d039cc20e15e45a9a",
+      "bytes": 44808649
+    }
+  },
+  "note": "Single-seed experiment; no statistical significance test. Test set unchanged."
+}

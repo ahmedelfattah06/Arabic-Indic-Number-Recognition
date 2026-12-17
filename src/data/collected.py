@@ -653,7 +653,7 @@ def import_my_images_training(
                     for index in range(10)
                 },
                 "source_manifest": str(manifest_path),
-                "note": "Appended to train only. Validation/test untouched. Existing checkpoints were not retrained.",
+                "note": "Appended to train only. Validation/test untouched. Retraining is a separate, versioned experiment.",
             }
         )
         metadata["audit"].setdefault("checks", {})["official_test_unchanged_after_my_images"] = True

@@ -280,33 +280,35 @@ stated; not redistributed, never used for training or model selection).
 ## 10. Measured results
 
 All numbers below were produced by the scripts in this repository on
-2026-12-01, CPU-only (`torch 2.14.1+cpu`), using the locked 9,999-image test
-partition. No metric is hand-entered or estimated.
+**2026-12-17 (v2 retrain)**, CPU-only (`torch 2.14.1+cpu`), using the locked
+9,999-image test partition. Both models were retrained from scratch on the
+46,984-image training pool (MADBase + 330 confirmed `my-images` digits). No
+metric is hand-entered or estimated.
 
 | Metric | Custom CNN | ResNet18 |
 |---|---:|---:|
-| Digit accuracy | **99.21%** | 99.13% |
-| Macro F1 | **99.21%** | 99.13% |
-| Locked-test loss | **0.0470** | 0.0567 |
-| Full-number accuracy (pipeline) | 92.8% | **94.6%** |
-| Full-number accuracy (oracle grouping) | **97.0%** | 95.8% |
+| Digit accuracy | **99.43%** | 99.18% |
+| Macro F1 | **99.43%** | 99.18% |
+| Locked-test loss | **0.0390** | 0.0523 |
+| Full-number accuracy (pipeline) | **95.20%** | 93.80% |
+| Full-number accuracy (oracle grouping) | **98.80%** | 96.20% |
 | Number length accuracy | 98.4% | **98.4%** |
-| Training time (CPU) | **19.2 min** | 31.5 min |
-| Checkpoint size | **1.16 MiB** | 42.74 MiB |
+| Training time (CPU) | **14.2 min** | 26.9 min |
+| Checkpoint size | **1.16 MiB** | 42.73 MiB |
 | Parameters | **300,234** | 11,181,642 |
-| Single-digit inference | **1.61 ms** | 5.45 ms |
-| Full-number inference (5-digit avg.) | **6.91 ms** | 16.86 ms |
-| Real-image digit accuracy (direct, 9,350) | 56.89% | **62.76%** |
-| Real-image digit accuracy (full pipeline) | 65.89% | **66.02%** |
+| Single-digit inference | **1.57 ms** | 4.84 ms |
+| Full-number inference (5-digit avg.) | **8.02 ms** | 17.30 ms |
+| Real-image digit accuracy (direct, 9,350) | **68.58%** | 62.17% |
+| Real-image digit accuracy (full pipeline) | **66.77%** | 66.40% |
 
-**Interpretation.** Both models are essentially tied on isolated digits. The
-Custom CNN is ~10× smaller and ~2.4× faster. ResNet18 has the best measured
-pipeline full-number accuracy in this run (94.6%), while the CNN has the better
-oracle-grouping accuracy (97.0%); the difference is driven by how each classifier
-handles the few segmentation/grouping errors, not by segmentation (which is
-shared). The much lower independent real-image accuracy exposes a substantial
-domain gap in stroke thickness and scan quality; neither model should be claimed
-as production-ready without fine-tuning on the target writers.
+**Interpretation.** After the v2 retrain, the Custom CNN leads every measured
+task: digit accuracy, full-number pipeline, oracle grouping, and both real-image
+modes, while remaining ~37× smaller and ~3× faster. The 0.25 pp digit difference
+is small and is not a statistical claim. The real-image pipeline reaches 66–67%
+for both models, exposing a substantial domain gap in stroke thickness and scan
+quality; neither model should be claimed production-ready without target-domain
+fine-tuning. The v1 → v2 comparison is in
+[`reports/retraining_v2_report.md`](reports/retraining_v2_report.md).
 
 Detailed report: [`reports/comparison_report.md`](reports/comparison_report.md).
 Tables and charts: `reports/tables/`, `reports/figures/`.
@@ -381,23 +383,21 @@ artifacts and do not start training automatically.
 1. **Writer-independent test cannot be fully proven** from the HF/CSV release:
    writer IDs are absent. The official split is preserved and duplicate leakage
    is removed, but this is not a verified writer-disjoint benchmark.
-2. **Training-data version drift:** the delivered MADBase-only split is
-   46,654 / 8,237 / 9,999, and 330 confirmed `my-images` digits were appended to
-   training, making the current effective train pool 46,984. The two existing
-   checkpoints were trained before both the final duplicate cleanup and this
-   import; their loaders reported 49,590 / 8,991 / 10,000. The locked test set is
-   unchanged, so the published metrics still describe the shipped checkpoints,
-   but the models have **not** been retrained on the new training pool. This is a
-   documented reproducibility caveat.
+2. **Historical v1 drift, resolved for v2:** the original v1 checkpoints were
+   trained before duplicate cleanup and the `my-images` import. Both shipped
+   checkpoints were **retrained from scratch** on the final 46,984-image pool;
+   the test partition stayed unchanged. v1 is preserved locally for the
+   before/after comparison in `reports/retraining_v2_report.md`, but the shipped
+   metrics are v2.
 3. **ResNet resolution is 64×64**, not 112/224, because only CPU PyTorch was
    available after CUDA wheel download failures. Results should be re-run on GPU
    at higher resolution for a definitive comparison.
 4. **Touching-digit splitting is disabled by default.** Projection splitting is
    implemented and tested, but false positives on clean pages reduced number
    accuracy. It should be enabled only for pages known to contain touching digits.
-5. **Real-image domain gap is large** (56.9–65.9% direct/pipeline for CNN,
-   62.8% direct for ResNet). The independent set contains thin gray strokes and
-   scan rules/artifacts unlike MADBase. This is a genuine limitation.
+5. **Real-image domain gap is still large** (v2: 68.58% direct / 66.77% pipeline
+   for CNN; 62.17% / 66.40% for ResNet). The independent set contains thin gray
+   strokes and scan rules/artifacts unlike MADBase. This is a genuine limitation.
 6. **No complete-number real handwriting benchmark** was available; the
    multi-digit test is assembled from locked test digits.
 7. **Arabic zero is a dot**, and disconnected-stroke grouping remains heuristic.

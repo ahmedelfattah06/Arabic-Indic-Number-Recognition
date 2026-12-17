@@ -244,6 +244,26 @@
       "٩": 33
     },
     "source_manifest": "data/raw/collected_samples/my_images_manifest.csv",
-    "note": "Appended to train only. Validation/test untouched. Existing checkpoints were not retrained."
+    "note": "Both v2 checkpoints were retrained from scratch on the final 46,984 pool; validation/test unchanged.",
+    "retraining": {
+      "version": "v2",
+      "date_utc": "2026-12-17",
+      "metrics": {
+        "custom_cnn": {
+          "digit_accuracy": 0.9942994299429943,
+          "full_number_pipeline": 0.952,
+          "oracle_grouping": 0.988,
+          "real_direct": 0.6857754010695187,
+          "real_pipeline": 0.6677005347593583
+        },
+        "resnet18": {
+          "digit_accuracy": 0.9917991799179918,
+          "full_number_pipeline": 0.938,
+          "oracle_grouping": 0.962,
+          "real_direct": 0.6217112299465241,
+          "real_pipeline": 0.6639572192513369
+        }
+      }
+    }
   }
 }

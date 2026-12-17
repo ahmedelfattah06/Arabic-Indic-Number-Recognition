@@ -138,7 +138,9 @@ python -m src.data.collected --my-images my-images --apply
 The importer backs up the old training arrays under
 `data/processed/_backups/`, checks duplicate/conflicting labels, preserves writer
 IDs, and verifies that validation/test arrays and the official test hashes did
-not change.
+not change. Both shipped v2 checkpoints were then retrained from scratch on the
+46,984 pool; v1 is preserved locally for the comparison in
+`reports/retraining_v2_report.md`.
 
 The project also accepts a larger volunteer set without contaminating the
 locked benchmark:

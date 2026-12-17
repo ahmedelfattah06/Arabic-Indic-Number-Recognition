@@ -1,9 +1,9 @@
 # Model Comparison Report
 
-**Project:** Arabic-Indic Handwritten Number Recognition  
-**Date:** 1 December 2026  
-**Hardware:** CPU-only, Intel Core i5-12450H (8C/12T), 16 GB RAM; `torch 2.14.1+cpu`, `torchvision 0.29.1+cpu`  
-**Locked test set:** 9,999 MADBase digits (official test partition; class ٠ has 999 images)  
+**Project:** Arabic-Indic Handwritten Number Recognition
+**Date:** 17 December 2026 (v2 retrain)
+**Hardware:** CPU-only, Intel Core i5-12450H (8C/12T), 16 GB RAM; `torch 2.14.1+cpu`, `torchvision 0.29.1+cpu`
+**Locked test set:** 9,999 MADBase digits (official test partition; class ٠ has 999 images)
 **Random seed:** 42
 
 ---
@@ -44,15 +44,15 @@ images, 10 classes, 700 writers, with an official 60,000/10,000 train/test split
 
 ### Reproducibility caveat
 
-The two training runs were launched while the final MADBase exact-duplicate
-cleanup was still being completed; their loaders reported **49,590 train / 8,991
-validation**, while the MADBase-only split is 46,654 / 8,237. Later, 330 confirmed
-`my-images` digits from three writers were appended to training (46,984 effective).
-The removed MADBase rows were duplicates, and no validation/test row was edited or
-added. The **locked test partition is byte-for-byte identical**. The shipped
-checkpoints were not retrained on the new pool, so the metrics below still describe
-the shipped checkpoints. A strict reproduction on the current arrays requires
-retraining both models.
+The original v1 training runs were launched while the final MADBase
+exact-duplicate cleanup was still being completed; their loaders reported
+**49,590 train / 8,991 validation**, while the MADBase-only split is 46,654 /
+8,237. Later, 330 confirmed `my-images` digits from three writers were appended
+to training (46,984 effective). The removed MADBase rows were duplicates, and no
+validation/test row was edited or added. The **locked test partition is
+byte-for-byte identical**. Both shipped v2 checkpoints were retrained from
+scratch on the 46,984 pool; v1 is retained only for the before/after comparison
+in `reports/retraining_v2_report.md`.
 
 ### Orientation correction
 
@@ -101,72 +101,70 @@ and reduces ResNet's potential.
 
 | Metric | Custom CNN | ResNet18 | Better |
 |---|---:|---:|---|
-| Digit accuracy | **99.21%** | 99.13% | CNN (by 0.08 pp) |
-| Macro F1 | **99.21%** | 99.13% | CNN |
-| Weighted F1 | **99.21%** | 99.13% | CNN |
-| Top-3 accuracy | **99.93%** | 99.91% | CNN |
-| Test loss | **0.0470** | 0.0567 | CNN |
-| Full-number accuracy (pipeline) | 92.80% | **94.60%** | ResNet |
-| Full-number accuracy (oracle grouping) | **97.00%** | 95.80% | CNN |
+| Digit accuracy | **99.43%** | 99.18% | CNN (by 0.25 pp) |
+| Macro F1 | **99.43%** | 99.18% | CNN |
+| Weighted F1 | **99.43%** | 99.18% | CNN |
+| Top-3 accuracy | **99.97%** | 99.94% | CNN |
+| Test loss | **0.0390** | 0.0523 | CNN |
+| Full-number accuracy (pipeline) | **95.20%** | 93.80% | CNN |
+| Full-number accuracy (oracle grouping) | **98.80%** | 96.20% | CNN |
 | Number length accuracy | 98.40% | **98.40%** | tie |
-| Training time (CPU) | **1,152 s (19.2 min)** | 1,887 s (31.5 min) | CNN |
+| Training time (CPU) | **850 s (14.2 min)** | 1,613 s (26.9 min) | CNN |
 | Checkpoint size | **1.16 MiB** | 42.73 MiB | CNN |
-| Single-digit inference | **1.61 ms** | 5.45 ms | CNN |
-| Full-number inference | **6.91 ms** | 16.86 ms | CNN |
-| Real-image accuracy, direct | 56.89% | **62.76%** | ResNet |
-| Real-image accuracy, full pipeline | 65.89% | **66.02%** | ResNet |
+| Single-digit inference | **1.57 ms** | 4.84 ms | CNN |
+| Full-number inference | **8.02 ms** | 17.30 ms | CNN |
+| Real-image accuracy, direct | **68.58%** | 62.17% | CNN |
+| Real-image accuracy, full pipeline | **66.77%** | 66.40% | CNN |
 
 Per-class digit recall (locked test):
 
 | Digit | ٠ | ١ | ٢ | ٣ | ٤ | ٥ | ٦ | ٧ | ٨ | ٩ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Custom CNN | 97.10 | 99.20 | 99.80 | 99.50 | 99.10 | 99.10 | 99.50 | 99.80 | 99.40 | 99.60 |
-| ResNet18 | 99.20 | 99.00 | 98.80 | 99.60 | 99.40 | 96.90 | 99.20 | 99.90 | 99.70 | 99.60 |
+| Custom CNN | 99.30 | 99.20 | 99.40 | 99.70 | 99.60 | 98.30 | 99.70 | 99.90 | 99.60 | 99.60 |
+| ResNet18 | 98.70 | 99.00 | 99.30 | 99.40 | 99.50 | 97.20 | 99.80 | 99.80 | 99.60 | 99.50 |
 
 ### Analysis
 
-- **Digit classification is effectively saturated** on MADBase. The 0.08 pp
-  difference (8 images out of 9,999) is not practically meaningful. The dominant
-  remaining error is **٠ ↔ ٥** (both loops/dots) and occasional ٣/٤/٩ confusion.
-- **Full-number accuracy is much lower than digit accuracy** as expected: a
-  5-digit number at 99.2% per-digit accuracy has a theoretical exact-sequence
-  ceiling of ~96%, before segmentation errors. The measured 92.8–94.6% reflects
-  both classification and grouping failures.
-- **ResNet wins pipeline full-number accuracy by 1.8 pp**, but the CNN wins
-  oracle-grouping accuracy by 1.2 pp. Since segmentation is shared, this is an
-  interaction between each classifier's errors and the few grouping mistakes; it
-  should not be over-interpreted as a stable architectural advantage.
+- **Digit classification is effectively saturated** on MADBase. The 0.25 pp
+  difference (25 images out of 9,999) is not practically meaningful. The dominant
+  remaining error is **٠ ↔ ٥** and occasional ٣/٤/٩ confusion.
+- **Full-number accuracy is lower than digit accuracy** as expected: a 5-digit
+  number at 99.43% per-digit accuracy has a theoretical exact-sequence ceiling of
+  ~97.2% before segmentation errors. The measured 95.2–93.8% reflects both
+  classification and grouping failures.
+- **The CNN wins both full-number views in v2** (+1.4 pp pipeline, +2.6 pp
+  oracle). Since segmentation is shared, this is a classifier/sequence
+  interaction, not a segmentation difference.
 - **CNN is far more efficient:** 37× fewer parameters, 37× smaller checkpoint,
-  3.4× faster per digit, and 39% shorter training time on CPU. For this dataset
-  and resolution, transfer learning does not justify its cost.
-- **The independent real-image results are low (56.9–66.0%)**. This is the most
-  important finding: both models overfit the clean MADBase stroke style. The
-  independent images have very thin gray strokes, large white margins, and
-  scanner rules; even after rule filtering, only ~77.6% of images yield a single
-  component. A production system would need target-domain fine-tuning or a
-  stronger segmentation stage. This result is reported honestly rather than
-  hiding it behind the 99% benchmark number.
+  ~3× faster per digit, and 47% shorter training time on CPU. Transfer learning
+  does not justify its cost at 28→64 px.
+- **Real-image accuracy remains the main weakness (62–69% direct, ~66–67%
+  pipeline)**. Both models still overfit the clean MADBase stroke style. The
+  independent images have thin gray strokes, large margins, and scanner rules;
+  only ~77.6% yield a single component. This is reported honestly rather than
+  hidden behind the 99% benchmark number.
 
 ## 6. Which model performed better?
 
-- For **the benchmark digit task**: statistically tied; the Custom CNN is
-  marginally ahead and vastly cheaper.
-- For **complete-number recognition in this run**: ResNet18 (94.6% vs 92.8%).
+- For **the benchmark digit task**: the CNN is 0.25 pp ahead and vastly cheaper;
+  this is not a statistical-significance claim.
+- For **complete-number recognition in this run**: Custom CNN (95.2% vs 93.8%).
 - For **deployment under CPU constraints**: Custom CNN, by a large margin.
-- For **real-world robustness**: neither is acceptable without domain adaptation;
-  ResNet is slightly better (66.0% vs 65.9% pipeline).
+- For **real-image robustness**: CNN is ahead on both direct and pipeline views;
+  both remain unacceptable for production without domain adaptation.
 
-**Recommendation:** ship the Custom CNN as the default application model because
-it matches ResNet on digit accuracy at a fraction of the size and latency. Use
-ResNet18 only when GPU inference and slightly better complete-number accuracy are
-priorities.
+**Recommendation:** ship the Custom CNN as the default application model. It leads
+every measured task in v2 at a fraction of the size and latency. ResNet18 remains
+a useful capacity/transfer-learning comparison, not the better deployment choice.
 
 ## 7. Limitations
 
 1. Writer IDs are not released, so writer-independent evaluation cannot be
    proven; duplicate leakage was removed but writer groups remain unverified.
-2. Training/validation arrays changed slightly during final duplicate cleanup
-   (see caveat above).
+2. The original v1 checkpoints predated duplicate cleanup and the 330-sample
+   import; both shipped v2 checkpoints were retrained on the final 46,984 pool.
+   v1 is retained only for the before/after comparison. The test partition is
+   unchanged.
 3. ResNet used 64×64 on CPU, not 112/224 on GPU.
 4. Touching-digit splitting is implemented but off by default; false positives
    hurt clean pages. It is covered by a synthetic U-shape test.
