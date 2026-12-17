@@ -1,6 +1,6 @@
 {
   "hugging_face_revision": "3dbcb4263fd63a96d6659c7ad6b86af622e66828",
-  "csv_dir": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\data\\raw\\dataset\\extracted",
+  "csv_dir": "data/raw/dataset/extracted",
   "csv_files": {
     "csvTrainImages 60k x 784.csv": {
       "sha256": "19b6723a63697fed1c175c3a46f265c849283913a8efdd14f1f59b12d9e64de2"

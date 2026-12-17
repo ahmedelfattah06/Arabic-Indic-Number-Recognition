@@ -295,7 +295,8 @@ def test_split_sizes_and_source_index_disjointness(metadata, splits, manifest):
     test_rows = manifest[manifest["split"] == "test"]
     assert test_rows["source_index"].tolist() == list(range(9_999))
     assert set(test_rows["source_partition"]) == {"official_test"}
-    assert set(train_rows["source_partition"]) == {"official_train"}
+    assert set(train_rows["source_partition"]).issubset({"official_train", "collected_my_images"})
+    assert "official_train" in set(train_rows["source_partition"])
     assert set(val_rows["source_partition"]) == {"official_train"}
     train_sources = set(train_rows["source_index"].tolist())
     val_sources = set(val_rows["source_index"].tolist())

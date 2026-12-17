@@ -18,8 +18,8 @@
     "stage": "stage2_layer4",
     "stage_epoch": 5
   },
-  "checkpoint": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\saved_models\\resnet18.pth",
-  "history": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\reports\\tables\\resnet18_history.json",
+  "checkpoint": "saved_models/resnet18.pth",
+  "history": "reports/tables/resnet18_history.json",
   "parameters_total": 11181642,
   "parameters_trainable_stage1": 5130
 }

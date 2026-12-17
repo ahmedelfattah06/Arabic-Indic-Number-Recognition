@@ -14,7 +14,7 @@
     "stage": "custom_cnn",
     "stage_epoch": 3
   },
-  "checkpoint": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\saved_models\\custom_cnn.pth",
-  "history": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\reports\\tables\\custom_cnn_history.json",
+  "checkpoint": "saved_models/custom_cnn.pth",
+  "history": "reports/tables/custom_cnn_history.json",
   "parameters": 300234
 }

@@ -1,6 +1,6 @@
 {
   "model": "custom_cnn",
-  "checkpoint": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\saved_models\\custom_cnn.pth",
+  "checkpoint": "saved_models/custom_cnn.pth",
   "device": "CPU",
   "input_size": 28,
   "parameters": 300234,

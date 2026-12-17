@@ -156,8 +156,9 @@ def evaluate_model(
         filename = f"demo_{index + 1}_{''.join(map(str, page.labels))}.png"
         cv2.imwrite(str(demo_dir / filename), page.image)
     example = pipeline.recognize(pages[0].image)
+    # Both models share the same segmentation; keep one canonical example.
     cv2.imwrite(
-        str(figures_dir / f"{model_name}_number_example.png"),
+        str(figures_dir / "number_example.png"),
         example.segmentation.debug_image,
     )
 

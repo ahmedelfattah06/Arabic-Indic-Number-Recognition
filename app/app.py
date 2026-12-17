@@ -7,6 +7,7 @@ calculation are unchanged.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -62,9 +63,12 @@ LANG = _initial_pref("lang", "ar", LANG_OPTIONS)
 THEME = _initial_pref("theme", "light", THEME_OPTIONS)
 CONFIG = load_config()
 MODEL_SHORT = {"custom_cnn": "Custom CNN", "resnet18": "ResNet18"}
+# Optional override used by deployment/tests. Checkpoints are intentionally
+# excluded from Git, so a clean clone must still render the upload UI.
+MODEL_DIR = Path(os.environ.get("RAQM_MODEL_DIR", resolve_path("saved_models")))
 MODEL_FILES = {
-    "custom_cnn": resolve_path("saved_models/custom_cnn.pth"),
-    "resnet18": resolve_path("saved_models/resnet18.pth"),
+    "custom_cnn": MODEL_DIR / "custom_cnn.pth",
+    "resnet18": MODEL_DIR / "resnet18.pth",
 }
 
 
@@ -294,15 +298,13 @@ def main() -> None:
     _hero(lang)
     model_name, reading_order, checkpoint = _sidebar_controls(lang)
 
-    if not checkpoint.is_file():
-        st.warning(t(lang, "no_checkpoint"))
-        return
-
     _section(
         t(lang, "input_kicker"),
         t(lang, "input_title"),
         t(lang, "input_copy"),
     )
+    if not checkpoint.is_file():
+        st.warning(t(lang, "no_checkpoint"))
     uploaded = st.file_uploader(
         t(lang, "uploader"),
         type=["png", "jpg", "jpeg"],
@@ -343,6 +345,10 @@ def main() -> None:
 
     if image is None:
         _empty_state(lang)
+        return
+
+    if not checkpoint.is_file():
+        st.info(t(lang, "recognition_disabled"))
         return
 
     try:

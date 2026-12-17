@@ -191,8 +191,8 @@ commands work from any current directory. Three loaders exist:
   pipeline evaluation, environment/download utilities.
 - `notebooks/`: five assignment notebooks plus a data-exploration notebook;
   executed with outputs.
-- `tests/`: 57 tests across preprocessing, segmentation, data pipeline, models,
-  pipeline, and Streamlit.
+- `tests/`: 64 tests across preprocessing, segmentation, data pipeline, models,
+  pipeline, Streamlit checkpoint states, and collected-data import.
 - `reports/`: comparison report, technical documentation, figures, JSON tables,
   predictions, and evaluation artifacts.
 - `saved_models/`: both `.pth` checkpoints (ignored by Git but present locally).
@@ -284,14 +284,18 @@ reports/tables/dataset_metadata.json
 Metadata includes the class mapping, model-input contract, split policy,
 checksums, manifest schema, source citation, and audit.
 
-Current delivered counts: **46,654 train / 8,237 validation / 9,999 test**
-(`data/processed/dataset_metadata.json`).
+MADBase-only counts: **46,654 train / 8,237 validation / 9,999 test**.
+After importing 330 confirmed `my-images` digits into training only, the effective
+training pool is **46,984**; validation/test remain byte-for-byte unchanged
+(`data/processed/dataset_metadata.json`, `reports/tables/my_images_integration.json`).
 
 > **Reproduction caveat.** The two reported training runs were launched while the
 > final exact-duplicate cleanup was still being finalized; their loaders reported
-> 49,590 train / 8,991 validation. The removed rows were duplicate copies inside
-> the training pool, not test rows. The locked test partition is identical. A
-> strict reproduction on the delivered arrays requires retraining both models.
+> 49,590 train / 8,991 validation. Later, 330 confirmed `my-images` digits were
+> appended to training only (46,984 effective). The removed MADBase rows were
+> duplicate copies, not test rows. The locked test partition is identical, but the
+> shipped checkpoints were not retrained; strict reproduction on the current
+> arrays requires retraining both models.
 
 ### 4.6 Volunteer samples
 
@@ -319,6 +323,42 @@ A real set was prepared from 20 phone photos:
 Labels were reviewed against enlarged binarized glyphs and the consensus of both
 models; `labels_digits.csv` retains source boxes and model confidence for
 verification.
+
+### 4.8 Multi-writer `my-images` integration
+
+`my-images/` is a private local folder, intentionally ignored by Git. A
+manifest-based extension to `src/data/collected.py` scans it recursively, resolves
+labels from the parent `0..9` folder, verifies filename agreement, derives
+anonymous writer IDs, hashes every image, and writes:
+
+- `data/raw/collected_samples/my_images_manifest.csv` (330 confirmed rows);
+- `reports/tables/my_images_inventory.csv` (17 fields per image);
+- `reports/tables/my_images_import_report.md` and `.json`;
+- local-only contact sheets under `reports/figures/my_images_review/`.
+
+Verified inventory:
+
+| Property | Value |
+|---|---|
+| Total images | 330 |
+| Corrupted | 0 |
+| Exact duplicates | 0 |
+| Isolated digits | 330 |
+| Complete-number pages | 0 |
+| Writers | 3 (`writer_001`=120, `writer_002`=110, `writer_003`=100) |
+| Per digit | 33 each (٠–٩) |
+
+The importer (`build_my_images_inventory` and `import_my_images_training`) uses
+the shared `prepare_digit_image`, `np.rint` uint8 conversion, exact SHA-256
+deduplication, conflicting-label checks, and test/validation leakage guards. It
+backs up the old train arrays under `data/processed/_backups/my_images_*`, appends
+only to train, adds `writer_id` to the split manifest, and verifies validation/test
+hashes before/after.
+
+This import was applied: **46,654 → 46,984 train**; validation 8,237 and test
+9,999 are unchanged. The existing checkpoints were **not retrained**; the
+published benchmark metrics still belong to the original checkpoints. The 330
+new samples are training-only and are not an independent test set.
 
 ---
 
@@ -902,7 +942,8 @@ also collapsed and reopened in the browser (`width: 300 → 0 → 300`).
 
 ### 12.5 Error and empty states
 
-- Missing checkpoint: training commands shown, app exits gracefully.
+- Missing checkpoint: the upload interface stays visible, the sidebar explains
+  how to train, and inference is disabled with a clear message.
 - Invalid/empty upload: explicit error with next step.
 - No detected digits: guidance to crop tightly/increase contrast.
 - Unexpected error: `st.exception` for debugging.
@@ -937,9 +978,20 @@ python main.py prepare-data
 python scripts/prepare_data.py all
 ```
 
-This downloads/materializes the pinned Hugging Face release, canonicalizes it,
-cleans duplicates, splits, and writes metadata. The CSV mirror can be verified
-with `python scripts/prepare_data.py verify` (see `scripts/prepare_data.py`).
+This downloads/materializes the pinned Hugging Face release, verifies the CSV
+mirror when present, canonicalizes images, removes duplicates, splits, and writes
+metadata. `python scripts/prepare_data.py all` is equivalent. Add `--offline` to
+rebuild from already materialized arrays.
+
+Preparation rewrites the processed arrays, so after every preparation re-import
+confirmed local handwriting:
+
+```bash
+python -m src.data.collected --my-images my-images --apply
+```
+
+The current confirmed import is 330 digits from three writers → training only.
+Validation/test are byte-for-byte unchanged.
 
 ### 13.3 Train
 
@@ -977,7 +1029,14 @@ Then upload a clear single-line handwritten number. Use the sidebar to switch
 models and reading order. Open **Digit-by-digit readout** for alternatives and
 **Inside the pipeline** for preprocessing/segmentation evidence.
 
-### 13.6 CLI inference
+### 13.6 Model checkpoints
+
+The `.pth` files are intentionally excluded from Git. See
+`saved_models/README.md` for filenames, architecture, input contract, loading,
+checksums, and the fact that no public download URL is available. The app can
+start and show the uploader without them, but cannot infer until they are present.
+
+### 13.7 CLI inference
 
 ```bash
 python -m src.inference path/to/number.png --model custom_cnn \
@@ -985,7 +1044,7 @@ python -m src.inference path/to/number.png --model custom_cnn \
   --json-out reports/tables/inference.json
 ```
 
-### 13.7 Tests
+### 13.8 Tests
 
 ```bash
 python -m pytest -q
@@ -998,7 +1057,7 @@ virtual environments are not collected.
 
 ## 14. Tests
 
-Current suite: **57 passing tests** (last run after the UI redesign).
+Current suite: **63 passing tests** (last run after dataset integration).
 
 | File | Focus |
 |---|---|
@@ -1008,7 +1067,8 @@ Current suite: **57 passing tests** (last run after the UI redesign).
 | `tests/test_pipeline.py` | class mapping, reconstruction, RTL, model interchangeability, empty/no-digit errors, file input, overlay. |
 | `tests/test_data.py` | canonical orientation (class ١ height/width), dataset contract, label validation. |
 | `tests/test_data_pipeline.py` | full data pipeline, split integrity, duplicates, loader behavior, provenance (skips if data absent). |
-| `tests/test_app.py` | Streamlit startup and uploader presence. |
+| `tests/test_app.py` | Streamlit startup with/without checkpoints, uploader, and inference gating. |
+| `tests/test_my_images_import.py` | Manifest inventory, writer IDs, duplicate/conflict/blank handling, repeated import safety, train append, test/validation preservation. |
 
 The app was also exercised via `streamlit.testing.v1.AppTest` with a real uploaded
 demo PNG; the result card, digit grid, and four diagnostic tabs rendered with no
@@ -1021,10 +1081,12 @@ exception.
 1. **Writer-independent evaluation is not provable.** The release omits writer
    IDs. Exact and near-duplicate leakage was removed, but writer groups remain
    unknown.
-2. **Training/split version drift.** Models were trained on the preceding
-   duplicate-clean arrays (49,590 / 8,991); the delivered arrays are 46,654 /
-   8,237. The test partition is unchanged. Strict reproduction requires
-   retraining.
+2. **Training-data version drift.** Models were trained on the preceding
+   duplicate-clean MADBase arrays (49,590 / 8,991). The MADBase-only split is
+   46,654 / 8,237 / 9,999, and 330 confirmed `my-images` digits were later
+   appended to training (46,984 effective). The test partition is unchanged, so
+   the shipped metrics still describe the shipped checkpoints, but the models
+   have not been retrained on the new pool.
 3. **ResNet18 used 64×64**, not 112/224, because CUDA wheels were unavailable in
    the execution environment.
 4. **Touching-digit splitting is disabled by default.** It is implemented and

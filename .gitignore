@@ -11,18 +11,31 @@ venv/
 *.egg-info/
 .ipynb_checkpoints/
 
+# Private/local source material. Never publish original handwriting photos.
+/my-images/
+*.docx
+*.html
+data/raw/collected_samples/original_photos.zip
+
 # Data: raw and derived arrays are large / reproducible.
 data/raw/**
 !data/raw/README.md
 !data/raw/**/README.md
 !data/raw/collected_samples/
 !data/raw/collected_samples/**
+data/raw/collected_samples/original_photos.zip
 data/processed/*
 !data/processed/.gitkeep
 !data/processed/collected_holdout/
 !data/processed/collected_holdout/**
 !data/processed/collected_manifest.csv
 !data/processed/collected_summary.json
+data/processed/_backups/
+!data/processed/my_images_import_manifest.csv
+!data/processed/my_images_import_summary.json
+
+# Private review contact sheets (handwriting from other people).
+reports/figures/my_images_review/
 
 # Models are generated artifacts. They are delivered separately from Git.
 saved_models/*.pth

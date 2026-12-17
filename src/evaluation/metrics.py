@@ -112,12 +112,3 @@ def full_number_accuracy(
         "positional_digit_accuracy": digit_correct / digit_total if digit_total else 0.0,
         "failures_examples": failures,
     }
-
-
-def format_number(labels: Sequence[int]) -> str:
-    """ASCII representation used in tables and CSV files."""
-    return "".join(str(int(label)) for label in labels)
-
-
-def format_arabic_number(labels: Sequence[int]) -> str:
-    return "".join(ARABIC_DIGITS[int(label)] for label in labels)

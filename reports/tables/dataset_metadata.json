@@ -100,23 +100,23 @@
       "validation_test_near_pairs": 0
     },
     "final_counts": {
-      "train": 46654,
+      "train": 46984,
       "validation": 8237,
       "test": 9999,
-      "total": 64890
+      "total": 65220
     },
     "class_distribution": {
       "train": {
-        "٠": 4673,
-        "١": 4581,
-        "٢": 4675,
-        "٣": 4675,
-        "٤": 4675,
-        "٥": 4675,
-        "٦": 4675,
-        "٧": 4675,
-        "٨": 4675,
-        "٩": 4675
+        "٠": 4706,
+        "١": 4614,
+        "٢": 4708,
+        "٣": 4708,
+        "٤": 4708,
+        "٥": 4708,
+        "٦": 4708,
+        "٧": 4708,
+        "٨": 4708,
+        "٩": 4708
       },
       "validation": {
         "٠": 825,
@@ -149,7 +149,8 @@
       "no_exact_duplicate_leakage_train_test": true,
       "no_exact_duplicate_leakage_validation_test": true,
       "no_source_index_overlap": true,
-      "all_labels_in_range": true
+      "all_labels_in_range": true,
+      "official_test_unchanged_after_my_images": true
     },
     "split_policy": {
       "validation_fraction_of_official_train": 0.15,
@@ -157,6 +158,12 @@
       "stratified": true,
       "official_test_locked": true,
       "deduplicate_within_official_train": true
+    },
+    "original_final_counts": {
+      "train": 46654,
+      "validation": 8237,
+      "test": 9999,
+      "total": 64890
     }
   },
   "files": {
@@ -215,5 +222,28 @@
       "test/images.npy": "5a67938803335c17ffc0dc5324ac9da377c14d271a0552861cb2d5ab4994bda0",
       "test/labels.npy": "4a434cd59fe8f2966f7743c3795f22dc0b1759540031deac8d45b9ced81b8348"
     }
+  },
+  "collected_training": {
+    "dataset": "my-images",
+    "added": 330,
+    "writers": [
+      "writer_001",
+      "writer_002",
+      "writer_003"
+    ],
+    "class_distribution": {
+      "٠": 33,
+      "١": 33,
+      "٢": 33,
+      "٣": 33,
+      "٤": 33,
+      "٥": 33,
+      "٦": 33,
+      "٧": 33,
+      "٨": 33,
+      "٩": 33
+    },
+    "source_manifest": "data/raw/collected_samples/my_images_manifest.csv",
+    "note": "Appended to train only. Validation/test untouched. Existing checkpoints were not retrained."
   }
 }

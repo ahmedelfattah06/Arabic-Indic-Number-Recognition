@@ -35,19 +35,24 @@ images, 10 classes, 700 writers, with an official 60,000/10,000 train/test split
   hyperparameter tuning, early stopping, or model selection.
 - The training pool was cleaned of exact duplicates and verified near-duplicates
   and split 85/15 into train/validation with stratification and seed 42.
-- Final delivered split: **46,654 train / 8,237 validation / 9,999 test**
-  (`data/processed/dataset_metadata.json`).
+- MADBase-only split: **46,654 train / 8,237 validation / 9,999 test**.
+- 330 confirmed multi-writer `my-images` digits were later appended to **training
+  only**, making the current effective training pool **46,984**. Validation and
+  test remain byte-for-byte unchanged (`reports/tables/my_images_integration.json`).
 - Both models used the same training pool, the same augmentation, the same
   validation logic, and the same test samples.
 
 ### Reproducibility caveat
 
-The two training runs were launched while the final exact-duplicate cleanup was
-still being completed. Their loaders reported **49,590 train / 8,991 validation**;
-the delivered final split after cleanup is 46,654 / 8,237. The removed samples
-were duplicate copies inside the training pool, not test samples. The **locked
-test partition is identical**. This caveat is documented rather than hidden; a
-strict reproduction on the final arrays would require retraining both models.
+The two training runs were launched while the final MADBase exact-duplicate
+cleanup was still being completed; their loaders reported **49,590 train / 8,991
+validation**, while the MADBase-only split is 46,654 / 8,237. Later, 330 confirmed
+`my-images` digits from three writers were appended to training (46,984 effective).
+The removed MADBase rows were duplicates, and no validation/test row was edited or
+added. The **locked test partition is byte-for-byte identical**. The shipped
+checkpoints were not retrained on the new pool, so the metrics below still describe
+the shipped checkpoints. A strict reproduction on the current arrays requires
+retraining both models.
 
 ### Orientation correction
 

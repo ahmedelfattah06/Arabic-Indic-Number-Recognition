@@ -277,7 +277,7 @@
   "mean_confidence": 0.7402205836103561,
   "source": "Handwritten Arabic Numerals (0-9), moe-the-goat GitHub repository, 9,350 images, 935/class; no explicit license stated",
   "model": "custom_cnn",
-  "checkpoint": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\saved_models\\custom_cnn.pth",
+  "checkpoint": "saved_models/custom_cnn.pth",
   "input_size": 28,
   "device": "CPU"
 }

@@ -87,10 +87,12 @@ python main.py prepare-data
 - Exact duplicates inside the official training pool are reduced to one copy.
 - The test partition is not modified.
 
-Final delivered counts: **46,654 train / 8,237 validation / 9,999 test**, recorded
+MADBase-only split: **46,654 train / 8,237 validation / 9,999 test**, recorded
 in `data/processed/dataset_metadata.json` and
-`reports/tables/dataset_audit.json`. The pipeline is reproducible from the pinned
-Hugging Face release with seed 42.
+`reports/tables/dataset_audit.json`. After importing 330 confirmed `my-images`
+digits into training only, the effective training pool is **46,984**; validation
+and test remain unchanged. The pipeline is reproducible from the pinned Hugging
+Face release with seed 42.
 
 ## Adding your own handwritten samples
 
@@ -109,6 +111,34 @@ A real handwriting set has been reviewed and prepared from 20 phone photos:
 
 See `data/raw/collected_samples/README.md` and
 `reports/figures/collected_samples_grid.png`.
+
+### Imported `my-images` training set
+
+`my-images/` is a private/local collection (ignored by Git) containing 330
+isolated digit PNGs: 33 per class, from three anonymous writers
+(`writer_001`=120, `writer_002`=110, `writer_003`=100). It has:
+
+- 0 corrupted images and 0 exact duplicate images;
+- explicit `0/`–`9/` folder labels that agree with filenames;
+- no complete-number pages in this collection;
+- no independent writer-level holdout: **all 330 were appended to training**, so
+  they must not be reported as independent test accuracy.
+
+The verified manifest is `data/raw/collected_samples/my_images_manifest.csv`;
+inventory and report are `reports/tables/my_images_inventory.csv` and
+`reports/tables/my_images_import_report.md`. Contact sheets are kept locally in
+`reports/figures/my_images_review/` and ignored by Git for privacy.
+
+Re-import after every `prepare-data` run (preparation rewrites the arrays):
+
+```bash
+python -m src.data.collected --my-images my-images --apply
+```
+
+The importer backs up the old training arrays under
+`data/processed/_backups/`, checks duplicate/conflicting labels, preserves writer
+IDs, and verifies that validation/test arrays and the official test hashes did
+not change.
 
 The project also accepts a larger volunteer set without contaminating the
 locked benchmark:
@@ -155,11 +185,13 @@ data/raw/collected_samples/
 
 ```text
 data/processed/
-├── train/images.npy        # uint8, (N, 28, 28)
+├── train/images.npy        # uint8, (N, 28, 28); 46,984 after my-images
 ├── train/labels.npy        # int64, (N,)
-├── validation/...
-├── test/...
-├── split_manifest.csv
+├── validation/...          # 8,237, untouched
+├── test/...                # 9,999, locked official MADBase test
+├── split_manifest.csv      # includes writer_id for imported train rows
+├── my_images_import_manifest.csv
+├── my_images_import_summary.json
 └── dataset_metadata.json
 ```
 

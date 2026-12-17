@@ -1,6 +1,6 @@
 {
   "model": "resnet18",
-  "checkpoint": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\saved_models\\resnet18.pth",
+  "checkpoint": "saved_models/resnet18.pth",
   "device": "CPU",
   "input_size": 64,
   "parameters": 11181642,

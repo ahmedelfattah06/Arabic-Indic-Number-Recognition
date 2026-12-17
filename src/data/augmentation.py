@@ -67,17 +67,3 @@ def build_train_transform_from_config(config: dict[str, Any]):
         ),
         blur_probability=float(augmentation.get("blur_probability", 0.15)),
     )
-
-
-class AddGaussianNoise:
-    """Optional tensor noise transform (kept separate for clarity)."""
-
-    def __init__(self, std: float = 0.03, probability: float = 0.2):
-        self.std = std
-        self.probability = probability
-
-    def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
-        if torch.rand(1).item() >= self.probability:
-            return tensor
-        noisy = tensor + torch.randn_like(tensor) * self.std
-        return torch.clamp(noisy, 0.0, 1.0)

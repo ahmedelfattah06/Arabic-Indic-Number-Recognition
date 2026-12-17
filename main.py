@@ -23,10 +23,20 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-def prepare_data() -> None:
-    from src.data.split_dataset import prepare_madbase
+def prepare_data(force: bool = False, offline: bool = False) -> None:
+    """Run the complete preparation workflow (download + verify + split)."""
+    from scripts.prepare_data import (
+        command_download,
+        command_prepare,
+        command_verify,
+    )
+    from src.config import load_data_config
 
-    metadata = prepare_madbase()
+    config = load_data_config()
+    if not offline:
+        command_download(config, force=force)
+        command_verify(config)
+    metadata = command_prepare(config)
     print(json.dumps(metadata, indent=2, ensure_ascii=False))
 
 
@@ -73,7 +83,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    subparsers.add_parser("prepare-data", help="Canonicalize MADBase and create splits.")
+    prepare_parser = subparsers.add_parser(
+        "prepare-data",
+        help="Download/verify pinned MADBase, canonicalize, clean, and create splits.",
+    )
+    prepare_parser.add_argument(
+        "--force", action="store_true", help="Force a fresh Hugging Face download."
+    )
+    prepare_parser.add_argument(
+        "--offline",
+        action="store_true",
+        help="Skip download/verify and rebuild from already materialized raw arrays.",
+    )
 
     train_parser = subparsers.add_parser("train", help="Train a model.")
     train_parser.add_argument("--model", choices=["custom_cnn", "resnet18"], required=True)
@@ -90,7 +111,7 @@ def main() -> None:
 
     args = parser.parse_args()
     if args.command == "prepare-data":
-        prepare_data()
+        prepare_data(force=args.force, offline=args.offline)
     elif args.command == "train":
         train(args.model, args.epochs, args.device)
     elif args.command == "evaluate":

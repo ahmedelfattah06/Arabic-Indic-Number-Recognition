@@ -26,7 +26,6 @@ import torch
 from torch.utils.data import DataLoader
 
 from ..config import load_data_config, resolve_path
-from ..utils import seed_everything
 from .augmentation import (
     build_eval_transform,
     build_train_transform,
@@ -40,7 +39,6 @@ __all__ = [
     "build_dataloaders",
     "build_loaders_from_config",
     "describe_loaders",
-    "seed_for_run",
 ]
 
 
@@ -259,8 +257,3 @@ def describe_loaders(loaders: dict[str, DataLoader]) -> dict[str, dict[str, Any]
             "pin_memory": bool(loader.pin_memory),
         }
     return summary
-
-
-def seed_for_run(seed: int = 42) -> None:
-    """Small helper used by scripts/tests."""
-    seed_everything(seed)

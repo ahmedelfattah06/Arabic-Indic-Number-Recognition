@@ -73,10 +73,10 @@ Arabic-Indic-Number-Recognition/
 ├── app/                      Streamlit UI + view components
 ├── configs/                  config.yaml, data_config.yaml, training_config.yaml
 ├── data/                     README, raw inputs, processed .npy splits (ignored)
-├── notebooks/                exploration, preprocessing, CNN, ResNet, comparison
-├── reports/                  figures, tables, comparison_report.md
-├── saved_models/             custom_cnn.pth, resnet18.pth
-├── scripts/                  data checks, notebook generation, real-image eval
+├── notebooks/                five assignment notebooks + supplementary EDA
+├── reports/                  figures, tables, technical + comparison reports
+├── saved_models/             README + local .pth checkpoints (ignored)
+├── scripts/                  data prep, real-image eval, notebook generation
 ├── src/
 │   ├── data/                 source access, preprocessing, splits, loaders
 │   ├── models/               custom_cnn.py, resnet_wrapper.py, model_factory.py
@@ -86,7 +86,7 @@ Arabic-Indic-Number-Recognition/
 │   ├── segmentation.py
 │   ├── pipeline.py
 │   └── inference.py
-├── tests/                    pytest suite (57 tests)
+├── tests/                    pytest suite (64 tests)
 ├── main.py                   CLI
 ├── requirements.txt
 ├── pytest.ini
@@ -134,10 +134,13 @@ fails if the transpose is removed.
   near-duplicates (8×8 dHash **candidate** + pixel MAE ≤ 0.0015 + IoU ≥ 0.97).
   dHash alone is too permissive for similar glyphs such as ١.
 - The cleaned pool is split 85/15 into train/validation, stratified, seed 42.
-- Final delivered counts: **46,654 train / 8,237 validation / 9,999 test**
+- Original MADBase-only split: **46,654 train / 8,237 validation / 9,999 test**
   (test class ٠ has 999 because the HF release omits one image).
+- After integrating 330 confirmed `my-images` digits, the **effective training
+  pool is 46,984**; validation and test remain byte-for-byte unchanged.
 - Full audit: `data/processed/dataset_metadata.json`,
-  `reports/tables/dataset_audit.json`.
+  `reports/tables/dataset_audit.json`, and
+  `reports/tables/my_images_integration.json`.
 
 ### Adding volunteer samples
 
@@ -151,6 +154,23 @@ locked MADBase test set.
 
 Review images: `reports/figures/collected_samples_grid.png` and
 `reports/figures/collected_numbers_grid.png`.
+
+### Additional multi-writer `my-images` set
+
+The confirmed subset of `my-images/` contains **330 isolated digits**, exactly
+33 per class, from **three anonymous writers**:
+
+| Writer | Images |
+|---|---:|
+| `writer_001` | 120 |
+| `writer_002` | 110 |
+| `writer_003` | 100 |
+
+All 330 were canonicalized to 28×28 and appended to **training only**. No
+validation or test sample was added, removed, or reordered. The source photos
+are kept locally and are intentionally excluded from Git for privacy. The
+annotation manifest is `data/raw/collected_samples/my_images_manifest.csv`; the
+inventory and import report are under `reports/tables/`.
 
 To add more samples, put one cropped digit per image under
 `data/raw/collected_samples/<0..9>/writerID_*.png`. Keep writer IDs so splits are
@@ -325,8 +345,11 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 2. data (pinned HF release; downloads once)
+# 2. data (pinned HF release; download + verify + split)
 python main.py prepare-data
+
+# 2b. after every MADBase preparation, re-import confirmed my-images digits
+python -m src.data.collected --my-images my-images --apply
 
 # 3. tests
 python -m pytest -q
@@ -358,12 +381,14 @@ artifacts and do not start training automatically.
 1. **Writer-independent test cannot be fully proven** from the HF/CSV release:
    writer IDs are absent. The official split is preserved and duplicate leakage
    is removed, but this is not a verified writer-disjoint benchmark.
-2. **Training/split version drift:** the delivered final split is 46,654 / 8,237
-   / 9,999. The two training runs were launched while final duplicate cleanup was
-   still being completed and their loaders reported 49,590 / 8,991 / 10,000. Both
-   models used the same training pool and validation logic; the final test set is
-   untouched. This difference (duplicate copies only) is a reproducibility caveat
-   and is documented rather than hidden.
+2. **Training-data version drift:** the delivered MADBase-only split is
+   46,654 / 8,237 / 9,999, and 330 confirmed `my-images` digits were appended to
+   training, making the current effective train pool 46,984. The two existing
+   checkpoints were trained before both the final duplicate cleanup and this
+   import; their loaders reported 49,590 / 8,991 / 10,000. The locked test set is
+   unchanged, so the published metrics still describe the shipped checkpoints,
+   but the models have **not** been retrained on the new training pool. This is a
+   documented reproducibility caveat.
 3. **ResNet resolution is 64×64**, not 112/224, because only CPU PyTorch was
    available after CUDA wheel download failures. Results should be re-run on GPU
    at higher resolution for a definitive comparison.
@@ -377,6 +402,11 @@ artifacts and do not start training automatically.
    multi-digit test is assembled from locked test digits.
 7. **Arabic zero is a dot**, and disconnected-stroke grouping remains heuristic.
 8. The app is single-image; video/camera capture is not implemented (Option A).
+9. **New handwriting is training-only.** The 330 `my-images` samples are not an
+   independent test set; no writer-disjoint holdout was created for them.
+10. **Checkpoints are not in Git.** A clean clone can start the app and show the
+    upload interface, but inference requires the separate `.pth` files. See
+    `saved_models/README.md`.
 
 ## 14. Future improvements
 

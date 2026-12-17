@@ -1,6 +1,6 @@
 {
   "source": "data/raw/collected_samples",
-  "destination": "C:\\Users\\user\\Documents\\Arabic-Indic-Number-Recognition\\data\\processed\\collected_holdout",
+  "destination": "data/processed/collected_holdout",
   "added": 22,
   "skipped": 0,
   "writers": [

@@ -121,21 +121,3 @@ def class_distribution(labels: np.ndarray) -> dict[str, int]:
     """Counts keyed by Arabic-Indic digit, suitable for display/reporting."""
     counts = np.bincount(np.asarray(labels, dtype=np.int64), minlength=NUM_CLASSES)
     return {ARABIC_DIGITS[i]: int(counts[i]) for i in range(NUM_CLASSES)}
-
-
-class SubsetWithTransform(Dataset):
-    """Apply a transform to an existing dataset without copying arrays."""
-
-    def __init__(self, dataset: Dataset, indices: np.ndarray | list[int], transform=None):
-        self.dataset = dataset
-        self.indices = np.asarray(indices)
-        self.transform = transform
-
-    def __len__(self) -> int:
-        return len(self.indices)
-
-    def __getitem__(self, item: int):
-        image, label = self.dataset[int(self.indices[item])]
-        if self.transform is not None:
-            image = self.transform(image)
-        return image, label

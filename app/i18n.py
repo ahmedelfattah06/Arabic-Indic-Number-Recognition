@@ -73,6 +73,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "Train at least one model to enable recognition. The interface and "
             "error handling remain available."
         ),
+        "recognition_disabled": (
+            "Recognition is disabled until the selected checkpoint is available. "
+            "The upload interface and error handling remain active."
+        ),
         "empty_kicker": "Start here",
         "empty_title": "Drop in a handwritten number",
         "empty_copy": "PNG, JPG, or JPEG · one line of digits · clear contrast works best.",
@@ -132,7 +136,7 @@ STRINGS: dict[str, dict[str, str]] = {
             "is classified as a digit, not punctuation."
         ),
         "footer_left": "<b>Raqm</b> · Arabic-Indic handwritten number recognition",
-        "footer_right": "MADBase · locked test set · 57 tests",
+        "footer_right": "MADBase · locked test set · 64 tests",
         "error_checkpoint": "Model checkpoint not found: {error}",
         "error_no_digits": (
             "No usable digits were detected. Try a tighter crop, stronger contrast, "
@@ -234,6 +238,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "demo_placeholder": "اختر نموذجًا…",
         "invalid_file": "الملف فارغ أو ليس صورة PNG/JPEG صالحة. جرّب صورة أخرى.",
         "no_checkpoint": "درّب نموذجًا واحدًا على الأقل لتفعيل التعرف. الواجهة ومعالجة الأخطاء متاحتان.",
+        "recognition_disabled": "التعرف معطّل حتى تتوفر نقطة التحقق المختارة. واجهة الرفع ومعالجة الأخطاء ما زالت تعمل.",
         "empty_kicker": "ابدأ من هنا",
         "empty_title": "أفلت عددًا مكتوبًا بخط اليد",
         "empty_copy": "PNG أو JPG أو JPEG · سطر واحد من الأرقام · التباين الواضح أفضل.",
@@ -273,7 +278,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "details_note1": "عقد القصّة المشترك: 1 × 28 × 28 رمادي، حبر أبيض على أسود. يقوم غلاف ResNet داخليًا بتكرار القناة ورفع الدقة وتطبيع ImageNet.",
         "details_note2": "تُعرض الأرقام العربية-الهندية كسلسلة رقمية. نقطة الصفر تُصنّف كرقم وليست علامة ترقيم.",
         "footer_left": "<b>رقم</b> · التعرف على الأعداد المكتوبة بخط اليد بالأرقام العربية-الهندية",
-        "footer_right": "MADBase · مجموعة اختبار مقفلة · 57 اختبارًا",
+        "footer_right": "MADBase · مجموعة اختبار مقفلة · 64 اختبارًا",
         "error_checkpoint": "لم يتم العثور على نقطة تحقق النموذج: {error}",
         "error_no_digits": "لم يتم اكتشاف أرقام صالحة. جرّب قصًا أضيق أو تباينًا أعلى أو خلفية أنظف.\n\nالتفاصيل: {error}",
         "error_image": "تعذّر تحميل الصورة: {error}",

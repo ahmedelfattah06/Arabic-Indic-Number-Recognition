@@ -1,0 +1,54 @@
+{
+  "manifest": "data/raw/collected_samples/my_images_manifest.csv",
+  "manifest_rows": 330,
+  "confirmed_digits": 330,
+  "accepted": 0,
+  "accepted_this_run": 0,
+  "accepted_total": 330,
+  "skipped_this_run": 330,
+  "status_counts": {
+    "already_present": 330
+  },
+  "status_counts_this_run": {
+    "already_present": 330
+  },
+  "writers": [
+    "writer_001",
+    "writer_002",
+    "writer_003"
+  ],
+  "class_distribution": {
+    "٠": 33,
+    "١": 33,
+    "٢": 33,
+    "٣": 33,
+    "٤": 33,
+    "٥": 33,
+    "٦": 33,
+    "٧": 33,
+    "٨": 33,
+    "٩": 33
+  },
+  "train_before_this_run": 46984,
+  "train_after": 46984,
+  "train_before_first_import": 46654,
+  "train_after_first_import": 46984,
+  "validation_unchanged": true,
+  "test_unchanged": true,
+  "test_sha256_before": [
+    "31d9cee44df63ec7392c6ca4a0419c7755cbccd603dd5f8d1585d6f6b90826c9",
+    "7cb808596846b8df82a6874de5cb65dc24778c7e8551a91463b566856d243daa"
+  ],
+  "test_sha256_after": [
+    "31d9cee44df63ec7392c6ca4a0419c7755cbccd603dd5f8d1585d6f6b90826c9",
+    "7cb808596846b8df82a6874de5cb65dc24778c7e8551a91463b566856d243daa"
+  ],
+  "backup_dir": null,
+  "backup_dirs": [
+    "data/processed/_backups/my_images_20261217T012714Z",
+    "data/processed/_backups/my_images_20261217T012818Z"
+  ],
+  "applied": true,
+  "last_run_applied": false,
+  "note": "Imported samples are training-only. Do not report them as independent test accuracy."
+}

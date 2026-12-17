@@ -1,0 +1,32 @@
+{
+  "source": "my-images",
+  "total_files": 330,
+  "confirmed": 330,
+  "corrupted": 0,
+  "duplicates": 0,
+  "per_writer": {
+    "writer_001": 120,
+    "writer_002": 110,
+    "writer_003": 100
+  },
+  "per_digit": {
+    "٠": 33,
+    "١": 33,
+    "٢": 33,
+    "٣": 33,
+    "٤": 33,
+    "٥": 33,
+    "٦": 33,
+    "٧": 33,
+    "٨": 33,
+    "٩": 33
+  },
+  "manifest": "data/raw/collected_samples/my_images_manifest.csv",
+  "inventory": "reports/tables/my_images_inventory.csv",
+  "report": "reports/tables/my_images_import_report.md",
+  "contact_sheets": [
+    "reports/figures/my_images_review/writer_001_contact_sheet.png",
+    "reports/figures/my_images_review/writer_002_contact_sheet.png",
+    "reports/figures/my_images_review/writer_003_contact_sheet.png"
+  ]
+}
